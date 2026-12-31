@@ -1,0 +1,4616 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Mechatronics Course Planner — Cairo University</title>
+  <!-- Clean Geometric Sans-Serif Font -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    /* ==========================================================================
+       1. DESIGN TOKENS — LAYERED CHARCOAL DARK & LIGHT PARITY
+       ========================================================================== */
+    :root {
+      --canvas: #0c0e12;
+      --surface-card: #14171d;
+      --surface-elevated: #191d25;
+      --surface-hover: #202530;
+      --surface-deep: #0b0d11;
+
+      --ink: #e9edf4;
+      --body: #cfd6e2;
+      --charcoal: #b4bece;
+      --mute: #949eae;
+      --ash: #828c9d;
+      --stone: #5a6373;
+
+      --hairline: rgba(255, 255, 255, 0.08);
+      --hairline-strong: rgba(255, 255, 255, 0.14);
+      --divider-soft: rgba(255, 255, 255, 0.055);
+      --cap-line: rgba(255, 255, 255, 0.24);
+
+      /* Single Accent: Muted Steel-Blue */
+      --accent: #5b9bff;
+      --accent-soft: rgba(91, 155, 255, 0.13);
+      --accent-border: rgba(91, 155, 255, 0.40);
+      --primary: #5b9bff;
+      --primary-on: #0c0e12;
+      --primary-pressed: #76adff;
+
+      /* Strict Semantic Colors */
+      --ok: #45b884;
+      --ok-soft: rgba(69, 184, 132, 0.12);
+      --ok-border: rgba(69, 184, 132, 0.30);
+
+      --warn: #d99f45;
+      --warn-soft: rgba(217, 159, 69, 0.12);
+      --warn-border: rgba(217, 159, 69, 0.34);
+
+      --err: #e06072;
+      --err-soft: rgba(224, 96, 114, 0.12);
+      --err-border: rgba(224, 96, 114, 0.34);
+
+      /* Desaturated Category Palette (distinct on #14171d) */
+      --cat-F: #6395e8;
+      --cat-D: #cf8a55;
+      --cat-P: #5bb08f;
+      --cat-U: #c9a959;
+      --cat-E: #9d89d9;
+      --cat-T: #828c9d;
+
+      --r-xs: 4px;
+      --r-sm: 6px;
+      --r-md: 8px;
+      --r-lg: 10px;
+      --r-full: 9999px;
+
+      --font-sans: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      --overlay-bg: rgba(8, 10, 14, 0.72);
+    }
+
+    [data-theme="light"] {
+      --canvas: #f4f6f9;
+      --surface-card: #ffffff;
+      --surface-elevated: #f5f7fa;
+      --surface-hover: #ebeef4;
+      --surface-deep: #11141a;
+
+      --ink: #141820;
+      --body: #2d3544;
+      --charcoal: #444f62;
+      --mute: #586375;
+      --ash: #667285;
+      --stone: #8f9ab0;
+
+      --hairline: rgba(20, 24, 32, 0.09);
+      --hairline-strong: rgba(20, 24, 32, 0.15);
+      --divider-soft: rgba(20, 24, 32, 0.06);
+      --cap-line: rgba(20, 24, 32, 0.28);
+
+      --accent: #2563eb;
+      --accent-soft: rgba(37, 99, 235, 0.10);
+      --accent-border: rgba(37, 99, 235, 0.36);
+      --primary: #2563eb;
+      --primary-on: #ffffff;
+      --primary-pressed: #1d4ed8;
+
+      --ok: #1a7f52;
+      --ok-soft: rgba(26, 127, 82, 0.09);
+      --ok-border: rgba(26, 127, 82, 0.28);
+
+      --warn: #a66a0e;
+      --warn-soft: rgba(166, 106, 14, 0.09);
+      --warn-border: rgba(166, 106, 14, 0.30);
+
+      --err: #c0263d;
+      --err-soft: rgba(192, 38, 61, 0.09);
+      --err-border: rgba(192, 38, 61, 0.30);
+
+      --cat-F: #2f66c4;
+      --cat-D: #b5652c;
+      --cat-P: #257a5b;
+      --cat-U: #9a741c;
+      --cat-E: #6b4fc2;
+      --cat-T: #5e6775;
+
+      --overlay-bg: rgba(16, 20, 28, 0.45);
+    }
+
+    /* ==========================================================================
+       2. BASE & RESET
+       ========================================================================== */
+    *, *::before, *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html, body {
+      background-color: var(--canvas);
+      color: var(--ink);
+      font-family: var(--font-sans);
+      font-size: 13.5px;
+      line-height: 1.45;
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
+      overflow-x: hidden;
+      min-height: 100vh;
+    }
+
+    button, input, textarea, select {
+      font-family: inherit;
+      color: inherit;
+      background: none;
+      border: none;
+      outline: none;
+    }
+
+    button { cursor: pointer; }
+    button:disabled { opacity: 0.32; cursor: not-allowed; }
+
+    button:focus-visible,
+    input:focus-visible,
+    textarea:focus-visible,
+    select:focus-visible {
+      outline: 2px solid var(--accent);
+      outline-offset: 2px;
+    }
+
+    .mono, .tabular {
+      font-family: var(--font-sans);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .hidden { display: none !important; }
+
+    /* ==========================================================================
+       3. TOP CHROME: COMPACT SINGLE HEADER + TABS
+       ========================================================================== */
+    .container {
+      width: 100%;
+      max-width: 1240px;
+      margin: 0 auto;
+      padding: 0 24px;
+    }
+
+    .nav-bar {
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      background: var(--canvas);
+      border-bottom: 1px solid var(--hairline);
+    }
+
+    .nav-inner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px 16px;
+      padding: 10px 24px;
+      flex-wrap: wrap;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+    }
+
+    .brand-title {
+      font-size: 16px;
+      font-weight: 600;
+      line-height: 1.2;
+      letter-spacing: -0.02em;
+      color: var(--ink);
+      white-space: nowrap;
+    }
+
+    .brand-sub {
+      font-size: 11px;
+      font-weight: 500;
+      color: var(--mute);
+      padding: 2px 8px;
+      border-radius: var(--r-full);
+      background: var(--surface-elevated);
+      white-space: nowrap;
+    }
+
+    .global-controls {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .seg-group {
+      display: inline-flex;
+      align-items: center;
+      background: var(--surface-card);
+      border: 1px solid var(--hairline);
+      border-radius: var(--r-md);
+      padding: 2px;
+      height: 32px;
+    }
+
+    .seg-label {
+      font-size: 11px;
+      color: var(--mute);
+      padding: 0 7px;
+      user-select: none;
+    }
+
+    .seg-btn {
+      height: 26px;
+      padding: 0 9px;
+      font-size: 12px;
+      font-weight: 500;
+      color: var(--mute);
+      border-radius: var(--r-sm);
+      font-variant-numeric: tabular-nums;
+      transition: background 0.14s, color 0.14s;
+    }
+
+    .seg-btn:hover { color: var(--ink); }
+
+    .seg-btn.active {
+      background: var(--accent-soft);
+      color: var(--accent);
+      box-shadow: inset 0 0 0 1px var(--accent-border);
+    }
+
+    /* Buttons Hierarchy */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      height: 32px;
+      padding: 0 12px;
+      border-radius: var(--r-md);
+      font-size: 12.5px;
+      font-weight: 500;
+      line-height: 1;
+      white-space: nowrap;
+      transition: background 0.14s, border-color 0.14s, color 0.14s;
+    }
+
+    .btn-sm {
+      height: 28px;
+      padding: 0 10px;
+      font-size: 12px;
+    }
+
+    .btn-primary {
+      background: var(--primary);
+      color: var(--primary-on);
+      font-weight: 600;
+    }
+
+    .btn-primary:hover:not(:disabled) {
+      background: var(--primary-pressed);
+    }
+
+    .btn-accent-soft {
+      background: var(--accent-soft);
+      color: var(--accent);
+      border: 1px solid var(--accent-border);
+      font-weight: 500;
+    }
+
+    .btn-accent-soft:hover:not(:disabled) {
+      background: var(--accent);
+      color: var(--primary-on);
+    }
+
+    .btn-secondary,
+    .btn-outline {
+      background: transparent;
+      color: var(--body);
+      border: 1px solid var(--hairline-strong);
+    }
+
+    .btn-secondary:hover:not(:disabled),
+    .btn-outline:hover:not(:disabled) {
+      background: var(--surface-hover);
+      color: var(--ink);
+    }
+
+    .btn-ghost {
+      background: var(--surface-elevated);
+      color: var(--body);
+      border: 1px solid transparent;
+    }
+
+    .btn-ghost:hover:not(:disabled) {
+      background: var(--surface-hover);
+      color: var(--ink);
+    }
+
+    .btn-quiet {
+      background: transparent;
+      color: var(--mute);
+      border: 1px solid transparent;
+    }
+
+    .btn-quiet:hover:not(:disabled) {
+      background: var(--surface-hover);
+      color: var(--ink);
+    }
+
+    .btn-danger-outline {
+      background: transparent;
+      color: var(--err);
+      border: 1px solid var(--err-border);
+    }
+
+    .btn-danger-outline:hover:not(:disabled) {
+      background: var(--err-soft);
+      border-color: var(--err);
+    }
+
+    .btn-copied {
+      background: var(--ok-soft) !important;
+      color: var(--ok) !important;
+      border-color: var(--ok-border) !important;
+    }
+
+    .icon-btn {
+      width: 26px;
+      height: 26px;
+      border-radius: var(--r-sm);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      background: transparent;
+      color: var(--mute);
+      font-size: 14px;
+      line-height: 1;
+      transition: background 0.14s, color 0.14s;
+    }
+
+    .icon-btn:hover:not(:disabled) {
+      background: var(--surface-hover);
+      color: var(--ink);
+    }
+
+    .icon-btn:disabled {
+      opacity: 0.25;
+      cursor: not-allowed;
+    }
+
+    .icon-btn.danger:hover:not(:disabled) {
+      background: var(--err-soft);
+      color: var(--err);
+    }
+
+    /* Status dots */
+    .status-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: var(--r-full);
+      display: inline-block;
+      flex-shrink: 0;
+    }
+    .status-dot.green { background: var(--ok); }
+    .status-dot.red { background: var(--err); }
+    .status-dot.orange { background: var(--warn); }
+    .status-dot.blue { background: var(--accent); }
+
+    /* Tabs Bar directly beneath header */
+    .tabs-shell {
+      border-bottom: 1px solid var(--hairline);
+      background: var(--canvas);
+    }
+
+    .tabs-bar {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      overflow-x: auto;
+      overflow-y: hidden;
+    }
+
+    .tab-btn {
+      position: relative;
+      height: 42px;
+      padding: 0 14px;
+      font-size: 13px;
+      font-weight: 500;
+      line-height: 1;
+      color: var(--mute);
+      white-space: nowrap;
+      flex-shrink: 0;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      transition: color 0.14s;
+    }
+
+    .tab-btn:hover { color: var(--ink); }
+
+    .tab-btn.active {
+      color: var(--ink);
+    }
+
+    .tab-btn.active::after {
+      content: "";
+      position: absolute;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      height: 2px;
+      background: var(--accent);
+      border-radius: 2px 2px 0 0;
+    }
+
+    .tab-count {
+      font-size: 11px;
+      line-height: 1;
+      color: var(--mute);
+      background: var(--surface-elevated);
+      padding: 2px 6px;
+      border-radius: var(--r-full);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .tab-btn.active .tab-count {
+      background: var(--accent-soft);
+      color: var(--accent);
+    }
+
+    /* ==========================================================================
+       4. OVERVIEW BAND (PLAN TAB ONLY)
+       ========================================================================== */
+    .overview-band {
+      padding: 16px 0 14px;
+      border-bottom: 1px solid var(--hairline);
+    }
+
+    /* Compact one-line Degree Progress Strip */
+    .progress-strip {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      flex-wrap: wrap;
+      margin-bottom: 12px;
+      padding: 10px 14px;
+      background: var(--surface-card);
+      border: 1px solid var(--hairline);
+      border-radius: var(--r-lg);
+    }
+
+    .progress-strip-label {
+      display: flex;
+      align-items: baseline;
+      gap: 8px;
+      flex-shrink: 0;
+    }
+
+    .progress-strip-title {
+      font-size: 12.5px;
+      font-weight: 600;
+      color: var(--ink);
+    }
+
+    .progress-strip-total {
+      font-size: 12px;
+      color: var(--mute);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .progress-bar-track {
+      flex: 1;
+      min-width: 180px;
+      height: 8px;
+      border-radius: var(--r-full);
+      background: var(--surface-hover);
+      overflow: hidden;
+      display: flex;
+      gap: 1px;
+    }
+
+    .progress-seg {
+      height: 100%;
+      transition: width 0.25s ease;
+    }
+
+    .progress-legend {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+      font-size: 11px;
+      color: var(--mute);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .progress-legend-item {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+    }
+
+    .progress-swatch {
+      width: 7px;
+      height: 7px;
+      border-radius: 2px;
+      display: inline-block;
+    }
+
+    /* Tight 5-column KPI Strip */
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(5, minmax(0, 1fr));
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+
+    .kpi-card {
+      background: var(--surface-card);
+      border: 1px solid var(--hairline);
+      border-radius: var(--r-lg);
+      padding: 12px 14px;
+      min-width: 0;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+
+    .kpi-label {
+      font-size: 11.5px;
+      color: var(--mute);
+      margin-bottom: 4px;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .kpi-value {
+      font-size: 21px;
+      font-weight: 600;
+      color: var(--ink);
+      line-height: 1.2;
+      font-variant-numeric: tabular-nums;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .kpi-value.kpi-muted { color: var(--mute); }
+    .kpi-value.kpi-warn { color: var(--warn); }
+
+    .kpi-unit {
+      font-size: 12px;
+      font-weight: 500;
+      color: var(--mute);
+      margin-left: 2px;
+    }
+
+    .kpi-sub {
+      font-size: 11px;
+      color: var(--ash);
+      margin-top: 3px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    /* Semester Credit Load Chart (Overhauled) */
+    .rail-card {
+      background: var(--surface-card);
+      border: 1px solid var(--hairline);
+      border-radius: var(--r-lg);
+      padding: 14px 16px;
+      margin-bottom: 10px;
+    }
+
+    .rail-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+      margin-bottom: 12px;
+    }
+
+    .rail-title {
+      font-size: 12.5px;
+      font-weight: 600;
+      color: var(--ink);
+    }
+
+    .cat-legend {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .cat-legend-item {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      font-size: 11px;
+      color: var(--mute);
+    }
+
+    .cat-swatch {
+      width: 8px;
+      height: 8px;
+      border-radius: 2px;
+      display: inline-block;
+    }
+
+    .rail-chart-wrap {
+      position: relative;
+      display: flex;
+      align-items: flex-end;
+      gap: 6px;
+      padding-top: 18px;
+      overflow-x: auto;
+    }
+
+    .cap-line {
+      position: absolute;
+      left: -14px;
+      right: -14px;
+      border-top: 1px dashed var(--cap-line);
+      pointer-events: none;
+      z-index: 2;
+    }
+
+    .cap-line-label {
+      position: absolute;
+      right: 14px;
+      top: -15px;
+      font-size: 10px;
+      font-weight: 500;
+      color: var(--mute);
+      background: var(--surface-card);
+      padding: 0 5px;
+      white-space: nowrap;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .rail-col {
+      flex: 1;
+      min-width: 64px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: flex-end;
+      gap: 5px;
+      cursor: pointer;
+      padding: 6px 6px 7px;
+      border-radius: var(--r-md);
+      border: 1px solid transparent;
+      transition: background 0.14s, border-color 0.14s;
+      position: relative;
+    }
+
+    .rail-col:hover {
+      background: var(--surface-elevated);
+    }
+
+    .rail-col.selected {
+      background: var(--accent-soft);
+      border-color: var(--accent-border);
+    }
+
+    .rail-top-row {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      height: 15px;
+    }
+
+    .rail-cr {
+      font-size: 11px;
+      font-weight: 500;
+      color: var(--body);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .rail-cr.over { color: var(--err); font-weight: 600; }
+
+    .rail-flag {
+      width: 6px;
+      height: 6px;
+      border-radius: var(--r-full);
+      display: inline-block;
+      flex-shrink: 0;
+    }
+    .rail-flag.err { background: var(--err); }
+    .rail-flag.warn { background: var(--warn); }
+
+    /* NO deceptive background track fill behind shorter bars */
+    .rail-bar-track {
+      width: 100%;
+      max-width: 58px;
+      height: 92px;
+      display: flex;
+      flex-direction: column-reverse;
+      justify-content: flex-start;
+      background: transparent;
+      border-radius: var(--r-xs);
+      overflow: visible;
+      position: relative;
+      z-index: 1;
+      border-bottom: 1px solid var(--hairline);
+    }
+
+    .rail-seg {
+      width: 100%;
+      transition: height 0.2s ease;
+    }
+
+    .rail-seg:last-child {
+      border-top-left-radius: 3px;
+      border-top-right-radius: 3px;
+    }
+
+    .rail-sem {
+      font-size: 11.5px;
+      font-weight: 500;
+      color: var(--body);
+      line-height: 1.2;
+      white-space: nowrap;
+    }
+
+    .rail-col.selected .rail-sem {
+      color: var(--accent);
+      font-weight: 600;
+    }
+
+    .rail-term {
+      font-size: 10px;
+      color: var(--ash);
+      line-height: 1.1;
+      white-space: nowrap;
+    }
+
+    /* Inline Summer/Training Markers between even & odd semesters */
+    .rail-summer-marker {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: flex-end;
+      gap: 3px;
+      padding: 0 2px 20px;
+      flex-shrink: 0;
+      cursor: pointer;
+    }
+
+    .summer-pill {
+      font-size: 9.5px;
+      font-weight: 600;
+      color: var(--mute);
+      background: var(--surface-elevated);
+      border: 1px solid var(--hairline);
+      border-radius: var(--r-sm);
+      padding: 2px 5px;
+      white-space: nowrap;
+      line-height: 1.2;
+      transition: border-color 0.14s, color 0.14s;
+    }
+
+    .summer-pill:hover {
+      border-color: var(--accent-border);
+      color: var(--accent);
+    }
+
+    .summer-pill.has-courses {
+      color: var(--accent);
+      background: var(--accent-soft);
+      border-color: var(--accent-border);
+    }
+
+    .summer-pill.over {
+      color: var(--err);
+      background: var(--err-soft);
+      border-color: var(--err-border);
+    }
+
+    .summer-stem {
+      width: 1px;
+      height: 18px;
+      border-left: 1px dashed var(--hairline-strong);
+    }
+
+    /* Compact Status / Conflicts Bar */
+    .issues-drawer {
+      background: var(--surface-card);
+      border: 1px solid var(--hairline);
+      border-radius: var(--r-lg);
+      overflow: hidden;
+    }
+
+    .issues-drawer.has-issues {
+      border-color: var(--warn-border);
+    }
+
+    .issues-bar-static {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 8px 14px;
+      font-size: 12px;
+      color: var(--mute);
+    }
+
+    .issues-header {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 9px 14px;
+      font-size: 12.5px;
+      font-weight: 500;
+      color: var(--ink);
+      text-align: left;
+      background: var(--warn-soft);
+    }
+
+    .issues-header:hover { filter: brightness(1.05); }
+
+    .issues-header-left {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .badge-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 2px 8px;
+      border-radius: var(--r-full);
+      font-size: 11px;
+      font-weight: 500;
+      background: var(--surface-elevated);
+      color: var(--body);
+      white-space: nowrap;
+    }
+
+    .badge-pill.neutral {
+      background: var(--surface-hover);
+      color: var(--body);
+    }
+
+    .badge-pill.red {
+      color: var(--err);
+      background: var(--err-soft);
+    }
+
+    .badge-pill.green {
+      color: var(--ok);
+      background: var(--ok-soft);
+    }
+
+    .badge-pill.orange {
+      color: var(--warn);
+      background: var(--warn-soft);
+    }
+
+    .badge-pill.blue {
+      color: var(--accent);
+      background: var(--accent-soft);
+    }
+
+    .badge-pill.from-sem {
+      color: var(--mute);
+      background: var(--surface-hover);
+    }
+
+    .issues-list {
+      border-top: 1px solid var(--hairline);
+      padding: 6px;
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+
+    .issue-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 7px 10px;
+      border-radius: var(--r-md);
+      font-size: 12.5px;
+      color: var(--body);
+      text-align: left;
+      width: 100%;
+    }
+
+    .issue-item:hover {
+      background: var(--surface-hover);
+      color: var(--ink);
+    }
+
+    /* ==========================================================================
+       5. MAIN WORKSPACE, CARDS & 2-COLUMN PLAN LAYOUT
+       ========================================================================== */
+    .main-content {
+      padding: 18px 0 60px;
+    }
+
+    .card {
+      background: var(--surface-card);
+      border: 1px solid var(--hairline);
+      border-radius: var(--r-lg);
+      padding: 18px 20px;
+    }
+
+    .card + .card {
+      margin-top: 14px;
+    }
+
+    .card-header {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+      margin-bottom: 12px;
+    }
+
+    .card-header.sticky-sub {
+      position: sticky;
+      top: 0;
+      z-index: 5;
+      background: var(--surface-card);
+      margin: -18px -20px 10px;
+      padding: 14px 20px 10px;
+      border-bottom: 1px solid var(--hairline);
+      border-top-left-radius: var(--r-lg);
+      border-top-right-radius: var(--r-lg);
+    }
+
+    .card-title {
+      font-size: 15px;
+      font-weight: 600;
+      color: var(--ink);
+      letter-spacing: -0.015em;
+    }
+
+    .card-title-serif {
+      font-family: var(--font-sans);
+      font-size: 19px;
+      font-weight: 600;
+      line-height: 1.2;
+      letter-spacing: -0.02em;
+      color: var(--ink);
+    }
+
+    .card-meta {
+      font-size: 12px;
+      color: var(--mute);
+      margin-top: 3px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    /* Compact Horizontal In-Progress Strip */
+    .inprog-strip {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      flex-wrap: wrap;
+      background: var(--surface-card);
+      border: 1px solid var(--hairline);
+      border-radius: var(--r-lg);
+      padding: 12px 16px;
+      margin-bottom: 16px;
+    }
+
+    .inprog-left {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      min-width: 0;
+      flex: 1;
+    }
+
+    .inprog-heading {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--ink);
+    }
+
+    .inprog-chips {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .course-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 4px 9px;
+      border-radius: var(--r-md);
+      background: var(--surface-elevated);
+      color: var(--body);
+      font-size: 12px;
+      transition: background 0.14s, color 0.14s;
+    }
+
+    .course-chip:hover {
+      background: var(--surface-hover);
+      color: var(--ink);
+    }
+
+    .course-chip-dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 2px;
+      flex-shrink: 0;
+    }
+
+    .course-chip-cr {
+      color: var(--ash);
+      font-size: 11px;
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* Side-by-Side 2-Column Plan Workspace */
+    .plan-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1.28fr) minmax(0, 1fr);
+      gap: 16px;
+      align-items: start;
+    }
+
+    .plan-col-right {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      min-width: 0;
+    }
+
+    /* Semester Load Progress Bar inside Active Semester Card */
+    .sem-meter-wrap {
+      width: 100%;
+      height: 5px;
+      border-radius: var(--r-full);
+      background: var(--surface-hover);
+      overflow: hidden;
+      margin-bottom: 14px;
+    }
+
+    .sem-meter-fill {
+      height: 100%;
+      border-radius: var(--r-full);
+      background: var(--accent);
+      transition: width 0.2s ease, background 0.2s ease;
+    }
+
+    .sem-meter-fill.at-cap { background: var(--warn); }
+    .sem-meter-fill.over-cap { background: var(--err); }
+
+    /* Surface-shift Course Rows (NO nested 1px border soup) */
+    .course-list {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+
+    .course-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 9px 10px;
+      border-radius: var(--r-md);
+      background: transparent;
+      border-bottom: 1px solid var(--divider-soft);
+      transition: background 0.14s;
+    }
+
+    .course-row:last-child {
+      border-bottom: none;
+    }
+
+    .course-row:hover {
+      background: var(--surface-elevated);
+    }
+
+    .course-row.has-error {
+      background: var(--err-soft);
+      border-bottom-color: var(--err-border);
+    }
+
+    .course-main {
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      min-width: 0;
+      flex: 1;
+      cursor: pointer;
+    }
+
+    .cat-chip {
+      width: 22px;
+      height: 22px;
+      margin-top: 1px;
+      border-radius: var(--r-sm);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-family: var(--font-sans);
+      font-size: 10.5px;
+      font-weight: 600;
+      flex-shrink: 0;
+      background: var(--surface-elevated);
+    }
+
+    .cat-chip.F { color: var(--cat-F); }
+    .cat-chip.D { color: var(--cat-D); }
+    .cat-chip.P { color: var(--cat-P); }
+    .cat-chip.U { color: var(--cat-U); }
+    .cat-chip.E { color: var(--cat-E); }
+    .cat-chip.T { color: var(--cat-T); }
+
+    .course-info {
+      min-width: 0;
+      flex: 1;
+    }
+
+    .course-name {
+      font-size: 13px;
+      font-weight: 500;
+      color: var(--ink);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .course-sub {
+      font-size: 11.5px;
+      color: var(--mute);
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      flex-wrap: wrap;
+      margin-top: 2px;
+    }
+
+    .course-reason {
+      font-size: 11.5px;
+      color: var(--ash);
+      margin-top: 2px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .core-tag {
+      font-size: 10px;
+      font-weight: 600;
+      color: var(--body);
+      background: var(--surface-hover);
+      padding: 1px 6px;
+      border-radius: var(--r-xs);
+      letter-spacing: 0.02em;
+    }
+
+    .unlock-clue {
+      font-size: 11px;
+      color: var(--ash);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .course-actions {
+      display: flex;
+      align-items: center;
+      gap: 2px;
+      flex-shrink: 0;
+    }
+
+    .sug-scroll-list {
+      max-height: 440px;
+      overflow-y: auto;
+      padding-right: 2px;
+    }
+
+    /* Quick filter pills inside suggestions */
+    .mini-filter-row {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      flex-wrap: wrap;
+      margin-bottom: 8px;
+    }
+
+    .mini-chip {
+      height: 24px;
+      padding: 0 9px;
+      border-radius: var(--r-full);
+      font-size: 11px;
+      font-weight: 500;
+      color: var(--mute);
+      background: var(--surface-elevated);
+      transition: background 0.14s, color 0.14s;
+    }
+
+    .mini-chip:hover {
+      background: var(--surface-hover);
+      color: var(--ink);
+    }
+
+    .mini-chip.active {
+      background: var(--accent-soft);
+      color: var(--accent);
+      box-shadow: inset 0 0 0 1px var(--accent-border);
+    }
+
+    /* Banners */
+    .banner {
+      padding: 10px 12px;
+      border-radius: var(--r-md);
+      background: var(--surface-elevated);
+      border-left: 3px solid var(--accent);
+      font-size: 12px;
+      color: var(--body);
+      display: flex;
+      align-items: flex-start;
+      gap: 9px;
+      margin-bottom: 12px;
+    }
+
+    .banner.warn {
+      border-left-color: var(--warn);
+      background: var(--warn-soft);
+    }
+
+    .banner.ok {
+      border-left-color: var(--ok);
+      background: var(--ok-soft);
+    }
+
+    /* Inputs & Search */
+    .text-input, .text-area {
+      width: 100%;
+      background: var(--surface-elevated);
+      border: 1px solid var(--hairline-strong);
+      border-radius: var(--r-md);
+      padding: 8px 12px;
+      font-size: 13px;
+      color: var(--ink);
+      transition: border-color 0.14s;
+    }
+
+    .text-input { height: 36px; }
+    .text-area { min-height: 92px; resize: vertical; line-height: 1.5; }
+    .text-input:focus, .text-area:focus { border-color: var(--accent); }
+
+    /* Filter Chips (All courses tab) */
+    .filter-row {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+      margin: 12px 0 14px;
+    }
+
+    .chip-btn {
+      height: 28px;
+      padding: 0 11px;
+      border-radius: var(--r-full);
+      font-size: 12px;
+      font-weight: 500;
+      color: var(--mute);
+      background: var(--surface-card);
+      border: 1px solid var(--hairline);
+      transition: all 0.14s;
+    }
+
+    .chip-btn:hover { color: var(--ink); border-color: var(--hairline-strong); }
+
+    .chip-btn.active {
+      background: var(--accent-soft);
+      color: var(--accent);
+      border-color: var(--accent-border);
+    }
+
+    /* Code Window (Backup Tab) */
+    .code-window {
+      background: var(--surface-deep);
+      border: 1px solid var(--hairline);
+      border-radius: var(--r-lg);
+      overflow: hidden;
+      color: #d8dee9;
+    }
+
+    .code-window-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 9px 14px;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+      background: rgba(255, 255, 255, 0.02);
+    }
+
+    .traffic-lights {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .tl-dot { width: 9px; height: 9px; border-radius: var(--r-full); }
+    .tl-dot.red { background: var(--err); }
+    .tl-dot.yellow { background: var(--warn); }
+    .tl-dot.green { background: var(--ok); }
+
+    .code-window-pre {
+      padding: 14px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 11.5px;
+      line-height: 1.55;
+      max-height: 280px;
+      overflow: auto;
+      white-space: pre-wrap;
+      word-break: break-all;
+      color: #cfd6e2;
+    }
+
+    /* Modals / Sheets */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 100;
+      background: var(--overlay-bg);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+
+    .modal-backdrop.hidden { display: none; }
+
+    .modal-panel {
+      width: 100%;
+      max-width: 560px;
+      max-height: 90vh;
+      overflow-y: auto;
+      background: var(--surface-card);
+      border: 1px solid var(--hairline-strong);
+      border-radius: var(--r-lg);
+      padding: 20px 22px;
+    }
+
+    .modal-header {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 14px;
+    }
+
+    .modal-section {
+      margin-top: 14px;
+      padding-top: 14px;
+      border-top: 1px solid var(--hairline);
+    }
+
+    .modal-label {
+      font-size: 11px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--mute);
+      margin-bottom: 8px;
+      display: block;
+    }
+
+    .sem-picker-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(100px, 1fr));
+      gap: 6px;
+    }
+
+    .sem-pick-btn {
+      padding: 7px 9px;
+      border-radius: var(--r-md);
+      background: var(--surface-elevated);
+      border: 1px solid transparent;
+      text-align: left;
+      font-size: 12px;
+      color: var(--body);
+      transition: background 0.14s, border-color 0.14s;
+    }
+
+    .sem-pick-btn:hover {
+      background: var(--surface-hover);
+      color: var(--ink);
+    }
+
+    .sem-pick-btn.active {
+      background: var(--accent-soft);
+      color: var(--accent);
+      border-color: var(--accent-border);
+      font-weight: 600;
+    }
+
+    .sem-pick-btn.warn { border-color: var(--warn-border); }
+    .sem-pick-btn.err { border-color: var(--err-border); }
+
+    /* Toast */
+    .toast-container {
+      position: fixed;
+      bottom: 18px;
+      right: 18px;
+      z-index: 200;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      pointer-events: none;
+    }
+
+    .toast {
+      background: var(--surface-elevated);
+      color: var(--ink);
+      border: 1px solid var(--hairline-strong);
+      border-radius: var(--r-md);
+      padding: 9px 13px;
+      font-size: 12.5px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      pointer-events: auto;
+      animation: fadeUp 0.18s ease;
+    }
+
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* Summer Grid */
+    .summer-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+      gap: 14px;
+    }
+
+    /* History Grade Table */
+    .grade-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 8px 0;
+      border-bottom: 1px solid var(--divider-soft);
+    }
+
+    .grade-row:last-child { border-bottom: none; }
+
+    .grade-input {
+      width: 60px;
+      height: 30px;
+      text-align: center;
+      background: var(--surface-elevated);
+      border: 1px solid var(--hairline-strong);
+      border-radius: var(--r-sm);
+      font-family: var(--font-sans);
+      font-variant-numeric: tabular-nums;
+      font-size: 12px;
+      text-transform: uppercase;
+    }
+
+    /* Lock & GPA Styles */
+    .course-row.is-locked {
+      box-shadow: inset 2px 0 0 var(--accent);
+    }
+
+    .icon-btn.lock-btn {
+      font-size: 12.5px;
+    }
+
+    .icon-btn.lock-btn.active {
+      color: var(--accent);
+      background: var(--accent-soft);
+    }
+
+    .lock-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 3px;
+      padding: 1px 6px;
+      border-radius: var(--r-xs);
+      font-size: 10px;
+      font-weight: 600;
+      color: var(--accent);
+      background: var(--accent-soft);
+    }
+
+    .gpa-grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+
+    .grade-select {
+      height: 30px;
+      padding: 0 8px;
+      background: var(--surface-elevated);
+      color: var(--ink);
+      border: 1px solid var(--hairline-strong);
+      border-radius: var(--r-sm);
+      font-family: var(--font-sans);
+      font-variant-numeric: tabular-nums;
+      font-size: 12px;
+      cursor: pointer;
+    }
+
+    .grade-select:focus-visible {
+      outline: 2px solid var(--accent);
+      outline-offset: 1px;
+    }
+
+    .grade-row.is-excluded {
+      opacity: 0.56;
+    }
+
+    .grade-row.is-excluded .hist-course-title {
+      text-decoration: line-through;
+    }
+
+    .hist-row-actions {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-shrink: 0;
+      flex-wrap: wrap;
+      justify-content: flex-end;
+    }
+
+    .gpa-toggle-pill {
+      height: 24px;
+      padding: 0 8px;
+      border-radius: var(--r-full);
+      font-size: 11px;
+      font-weight: 500;
+      border: 1px solid var(--hairline-strong);
+      background: var(--ok-soft);
+      color: var(--ok);
+      transition: background 0.14s, color 0.14s, border-color 0.14s;
+      white-space: nowrap;
+    }
+
+    .gpa-toggle-pill.excluded {
+      background: var(--surface-hover);
+      color: var(--mute);
+      border-color: var(--hairline);
+    }
+
+    .gpa-toggle-pill:hover {
+      border-color: var(--accent);
+    }
+
+    .form-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 10px;
+    }
+
+    .form-field {
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+
+    .form-field.full {
+      grid-column: 1 / -1;
+    }
+
+    /* Responsive Breakpoints */
+    @media (max-width: 980px) {
+      .plan-grid {
+        grid-template-columns: 1fr;
+      }
+      .kpi-grid {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+      }
+      .gpa-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+    }
+
+    @media (max-width: 640px) {
+      .container { padding: 0 14px; }
+      .nav-inner { padding: 10px 14px; gap: 8px; }
+      .kpi-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .gpa-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .form-grid { grid-template-columns: 1fr; }
+      .btn { height: 34px; }
+      .card { padding: 14px 16px; }
+      .card-header.sticky-sub { margin: -14px -16px 10px; padding: 12px 16px 10px; }
+      .rail-chart-wrap { gap: 4px; }
+      .rail-col { min-width: 54px; padding: 5px 4px; }
+      .progress-strip { gap: 10px; }
+    }
+  </style>
+</head>
+<body>
+  <!-- ======================================================================
+       COMPACT TOP BAR
+       ====================================================================== -->
+  <header class="nav-bar">
+    <div class="container nav-inner">
+      <div class="brand">
+        <span class="brand-title">Mechatronics Planner</span>
+        <span class="brand-sub">Cairo University</span>
+      </div>
+
+      <div class="global-controls" id="globalControls">
+        <!-- Populated dynamically -->
+      </div>
+    </div>
+  </header>
+
+  <!-- ======================================================================
+       NAVIGATION TABS (DIRECTLY BENEATH HEADER)
+       ====================================================================== -->
+  <div class="tabs-shell">
+    <div class="container">
+      <nav class="tabs-bar" id="tabsBar" role="tablist"></nav>
+    </div>
+  </div>
+
+  <!-- ======================================================================
+       OVERVIEW BAND (PLAN TAB ONLY)
+       ====================================================================== -->
+  <section class="overview-band" id="overviewBand">
+    <div class="container">
+      <div class="progress-strip" id="degreeProgress"></div>
+
+      <div class="kpi-grid" id="kpiGrid"></div>
+
+      <div class="rail-card">
+        <div class="rail-header">
+          <span class="rail-title">Semester Credit Load <span style="color:var(--mute);font-weight:400;">· click a semester to edit</span></span>
+          <div class="cat-legend">
+            <span class="cat-legend-item"><span class="cat-swatch" style="background:var(--cat-F)"></span>Faculty (F)</span>
+            <span class="cat-legend-item"><span class="cat-swatch" style="background:var(--cat-D)"></span>Discipline (D)</span>
+            <span class="cat-legend-item"><span class="cat-swatch" style="background:var(--cat-P)"></span>Program (P)</span>
+            <span class="cat-legend-item"><span class="cat-swatch" style="background:var(--cat-U)"></span>University (U)</span>
+            <span class="cat-legend-item"><span class="cat-swatch" style="background:var(--cat-E)"></span>Elective (E)</span>
+          </div>
+        </div>
+        <div class="rail-chart-wrap" id="railChart"></div>
+      </div>
+
+      <div class="issues-drawer" id="issuesDrawer"></div>
+    </div>
+  </section>
+
+  <!-- ======================================================================
+       MAIN WORKSPACE
+       ====================================================================== -->
+  <main class="container">
+    <div class="main-content" id="mainContent"></div>
+  </main>
+
+  <!-- ======================================================================
+       MODAL CONTAINER & TOASTS
+       ====================================================================== -->
+  <div class="modal-backdrop hidden" id="modalBackdrop" role="dialog" aria-modal="true">
+    <div class="modal-panel" id="modalPanel"></div>
+  </div>
+
+  <div class="toast-container" id="toastContainer"></div>
+
+  <script>
+    /* ========================================================================
+       1. COMPLETE COURSE DATASET (ALL 58 COURSES)
+       ======================================================================== */
+    const COURSES = [
+      { id: 'CHES001', name: 'Chemistry for Engineers', cr: 2, cat: 'F', pre: [], min: 1, k: 1, desc: 'Foundational engineering chemistry.', why: 'Faculty requirement.' },
+      { id: 'GENS001', name: 'Critical & Creative Thinking', cr: 2, cat: 'U', pre: [], min: 1, k: 1, desc: 'Analytical and creative problem solving.', why: 'University requirement.' },
+      { id: 'GENS002', name: 'Societal Issues (E-0)', cr: 2, cat: 'U', pre: [], min: 1, k: 1, desc: 'Contemporary societal topics.', why: 'University requirement.' },
+      { id: 'INTS001', name: 'Engineering Graphics', cr: 3, cat: 'F', pre: [], min: 1, k: 2, desc: 'Technical drawing and projections.', why: 'Unlocks Machine Drawing.' },
+      { id: 'PHYS001', name: 'Mechanical Properties & Thermodynamics', cr: 3, cat: 'F', pre: [], min: 1, k: 2, desc: 'Mechanics of materials and basic thermal physics.', why: 'Unlocks Thermodynamics and Manufacturing I.' },
+      { id: 'EMCS001', name: 'Engineering Mechanics: Dynamics', cr: 3, cat: 'F', pre: [], min: 1, k: 2, desc: 'Kinematics and kinetics of particles and rigid bodies.', why: 'Unlocks Kinematics of Machine Components.' },
+      { id: 'INTS005', name: 'Information Technology', cr: 2, cat: 'F', pre: [], min: 1, k: 2, desc: 'Computing fundamentals.', why: 'Unlocks Logic Design and Programming Techniques.' },
+      { id: 'MTHS002', name: 'Calculus 1', cr: 3, cat: 'F', pre: [], min: 1, k: 2, desc: 'Single-variable differential and integral calculus.', why: 'Unlocks Fluid Mechanics.' },
+      { id: 'MTHS003', name: 'Calculus 2', cr: 3, cat: 'F', pre: [], min: 1, k: 2, desc: 'Series, vectors, and multivariable calculus.', why: 'Unlocks Differential Equations and Linear Algebra.' },
+      { id: 'EMCS002', name: 'Engineering Mechanics: Statics', cr: 2, cat: 'F', pre: [], min: 1, k: 2, desc: 'Equilibrium of forces and structures.', why: 'Unlocks Stress Analysis.' },
+      { id: 'PHYS002', name: 'Electricity & Magnetism', cr: 3, cat: 'F', pre: [], min: 1, k: 2, desc: 'Electrostatics, circuits, and electromagnetism.', why: 'Unlocks Electrical Engineering Fundamentals.' },
+      { id: 'MCNS202', name: 'Fluid Mechanics', cr: 3, cat: 'D', pre: ['MTHS002'], min: 1, k: 2, desc: 'Fluid statics, dynamics, and pipe flow.', why: 'Core mechanical discipline course.' },
+      { id: 'MDPS133', name: 'Materials for Mechatronics', cr: 3, cat: 'D', pre: [], min: 1, k: 2, desc: 'Engineering materials, properties, and selection.', why: 'Unlocks Manufacturing Processes II.' },
+      { id: 'MDPS217', name: 'Machine Drawing', cr: 3, cat: 'D', pre: ['INTS001'], min: 1, k: 2, desc: 'Assembly drawings, tolerances, and CAD standards.', why: 'Essential for mechanical design documentation.' },
+      { id: 'MDPS261', name: 'Stress Analysis', cr: 3, cat: 'D', pre: ['EMCS002'], min: 1, k: 2, desc: 'Axial, torsional, bending, and combined stresses.', why: 'Unlocks Machine Design.' },
+      { id: 'MDPS241', name: 'Manufacturing Processes I', cr: 3, cat: 'D', pre: ['PHYS001'], min: 1, k: 2, desc: 'Casting, welding, and basic shop processes.', why: 'Core manufacturing foundation.' },
+      { id: 'MTHS104', name: 'Differential Equations', cr: 3, cat: 'F', pre: ['MTHS003'], min: 1, k: 2, desc: 'ODEs, Laplace transforms, and system modeling.', why: 'Unlocks Numerical Analysis.' },
+
+      { id: 'GENS004', name: 'Proficiency & Capacity Building', cr: 1, cat: 'U', pre: [], min: 1, k: 1, desc: 'Short university skills course.', why: 'Counts toward the first two map rows that Training 1 asks for.' },
+      { id: 'GENS005', name: 'Writing & Presentation Skills', cr: 2, cat: 'U', pre: [], min: 1, k: 1, desc: 'Technical writing and presenting.', why: 'Needed for Training 1. Helps reports, CVs and interviews.' },
+      { id: 'MCNS101', name: 'Thermodynamics', cr: 3, cat: 'D', pre: ['PHYS001'], min: 1, k: 2, desc: 'Energy, heat, work and cycles.', why: 'Unlocks Heat Transfer. Needed for engine and HVAC projects.' },
+      { id: 'MTHS102', name: 'Linear Algebra & Multivariable Integrals', cr: 3, cat: 'F', pre: ['MTHS003'], min: 1, k: 2, desc: 'Matrices, vectors and multiple integrals.', why: 'Unlocks Probability and Numerical Analysis. The maths behind control and robotics.' },
+      { id: 'EPES201', name: 'Electrical Engineering Fundamentals', cr: 3, cat: 'D', pre: ['PHYS002'], min: 1, k: 3, desc: 'Circuits, sources and AC basics.', why: 'Starts the electrical chain. Strong for internships.' },
+      { id: 'CMPS118', name: 'Intro to Logic Design', cr: 3, cat: 'D', pre: ['INTS005'], min: 1, k: 3, desc: 'Digital logic, gates and flip-flops.', why: 'Unlocks Microprocessors, then Embedded.' },
+      { id: 'CMPS102', name: 'Programming Techniques', cr: 3, cat: 'P', pre: ['INTS005'], min: 1, k: 3, desc: 'Structured programming and problem solving.', why: 'Nothing depends on it, but it is the most visible course on an internship CV.' },
+      { id: 'MEES280', name: 'Engineering Seminar', cr: 1, cat: 'D', pre: [], min: 1, k: 1, desc: 'One hour a week, no assessments.', why: 'Easy credit beside a heavy semester.' },
+      { id: 'MDPS251', name: 'Kinematics of Machine Components', cr: 3, cat: 'D', pre: ['EMCS001'], min: 1, k: 3, desc: 'Motion of linkages, gears and cams.', why: 'Starts the longest chain, which ends at Automatic Control I.' },
+      { id: 'MDPS242', name: 'Manufacturing Processes II', cr: 3, cat: 'D', pre: ['MDPS133'], min: 1, k: 2, desc: 'Machining, forming and joining.', why: 'Nothing depends on it. Good for factory internships.' },
+      { id: 'MTHS204', name: 'Advanced Probability & Statistics', cr: 3, cat: 'F', pre: ['MTHS102'], min: 1, k: 1, desc: 'Probability, distributions and estimation.', why: 'Nothing depends on it, so it works as filler.' },
+      { id: 'MTHS114', name: 'Numerical Analysis', cr: 3, cat: 'F', pre: ['MTHS102', 'MTHS104'], min: 1, k: 2, desc: 'Numerical methods and error analysis.', why: 'Floats freely. Helps simulation and MATLAB work.' },
+      { id: 'GENS110', name: 'Management, Risk & Environment (E-A)', cr: 2, cat: 'U', pre: [], min: 1, k: 1, desc: 'Management and risk basics.', why: 'No prerequisites. Fits any semester.' },
+      { id: 'GENS120', name: 'Economics & Accounting (E-A)', cr: 2, cat: 'U', pre: [], min: 1, k: 1, desc: 'Economics and accounting basics.', why: 'No prerequisites. Fits any semester.' },
+      { id: 'GENS3XX', name: 'Elective E-1 (any GENS)', cr: 2, cat: 'U', pre: [], min: 1, k: 1, desc: 'Any GENS course you like.', why: 'No prerequisites. Confirm your record requires it.' },
+      { id: 'EPES303', name: 'Electric Drive Systems', cr: 3, cat: 'D', pre: ['EPES201'], min: 1, k: 3, desc: 'Motors and drives.', why: 'Unlocks Instrumentation, PLCs and Industrial Comms. Great for automation.' },
+      { id: 'MDPS355', name: 'Dynamics of Machine Components', cr: 3, cat: 'D', pre: ['MDPS251'], min: 1, k: 3, desc: 'Forces and motion inside machines.', why: 'Gateway to Control, Design of Mechatronics and Vibrations.' },
+      { id: 'MCNS326', name: 'Heat Transfer', cr: 3, cat: 'D', pre: ['MCNS101'], min: 1, k: 1, desc: 'Conduction, convection and radiation.', why: 'Nothing depends on it. Push late unless you want thermal work.' },
+      { id: 'MDPS352', name: 'Machine Design', cr: 3, cat: 'D', pre: ['MDPS261'], min: 1, k: 2, desc: 'Sizing shafts, bearings and fasteners.', why: 'Needed for Design of Mechatronics. Good for SolidWorks projects.' },
+      { id: 'MDPS423', name: 'Robotics Engineering', cr: 3, cat: 'P', pre: ['MDPS251'], min: 1, k: 3, desc: 'Kinematics and control of robot arms.', why: 'Top course for robotics portfolios.' },
+      { id: 'EPES305', name: 'Industrial Instrumentation', cr: 3, cat: 'P', pre: ['EPES303'], min: 1, k: 3, desc: 'Sensors, signal conditioning and measurement.', why: 'Unlocks Industrial Comms. Pairs with ESP32 projects.' },
+      { id: 'MDPS372', name: 'Control System Dynamics', cr: 3, cat: 'P', pre: ['MDPS355'], min: 1, k: 3, desc: 'Modeling systems and their responses.', why: 'Unlocks Automatic Control I. Central to mechatronics jobs.' },
+      { id: 'MDPS374', name: 'Design of Mechatronics Systems', cr: 4, cat: 'P', pre: ['MDPS352', 'MDPS355'], min: 1, k: 3, desc: 'Integrating mechanical, electrical and software parts.', why: 'Project style course and a strong portfolio piece.' },
+      { id: 'CMPS201', name: 'Microprocessor Systems', cr: 3, cat: 'D', pre: ['CMPS118'], min: 1, k: 3, desc: 'Microcontroller architecture and low-level code.', why: 'Unlocks Embedded Systems. Core for embedded internships.' },
+      { id: 'EPES450', name: 'Programmable Logic Controllers', cr: 3, cat: 'D', pre: ['EPES303'], min: 1, k: 2, desc: 'Ladder logic and industrial automation.', why: 'Valued in factory automation roles.' },
+      { id: 'MDPS473', name: 'Automatic Control I', cr: 3, cat: 'D', pre: ['MDPS372'], min: 1, k: 3, desc: 'Feedback, stability and PID design.', why: 'Last step of the longest chain.' },
+      { id: 'EPES451', name: 'Industrial Communications & Networks', cr: 3, cat: 'P', pre: ['EPES305'], min: 1, k: 2, desc: 'Fieldbus, Modbus and industrial networks.', why: 'Pairs with PLCs for automation roles.' },
+      { id: 'MEES481', name: 'Graduation Project 1', cr: 1, cat: 'F', pre: [], min: 7, k: 2, desc: 'Start your capstone.', why: 'Unlocks Graduation Project 2.' },
+      { id: 'MDPS479', name: 'Embedded Systems for Mechatronics', cr: 2, cat: 'P', pre: ['CMPS201'], min: 1, k: 3, desc: 'Microcontroller applications and interfacing.', why: 'Direct overlap with embedded internship work.' },
+      { id: 'MDPS371', name: 'Mechanical Vibrations', cr: 3, cat: 'D', pre: ['MDPS355'], min: 1, k: 2, desc: 'Oscillations and damping.', why: 'Useful for mechanical analysis roles.' },
+      { id: 'MDPS470', name: 'Mechatronics Lab', cr: 2, cat: 'P', pre: [], min: 1, k: 3, desc: 'Hands-on integration lab.', why: 'Practical experience for your CV.' },
+      { id: 'MEES482', name: 'Graduation Project 2', cr: 3, cat: 'D', pre: ['MEES481'], min: 1, k: 3, desc: 'Finish and present the capstone.', why: 'Required to graduate.' },
+      { id: 'MEES281', name: 'Industrial Training 1 (summer after Sem 4)', cr: 1, cat: 'T', pre: [], min: 1, k: 3, desc: 'Summer training at a company.', why: 'Needs 60 credits earned plus the first two map rows.' },
+      { id: 'MEES381', name: 'Industrial Training 2 (summer after Sem 6)', cr: 2, cat: 'T', pre: ['MEES281'], min: 1, k: 3, desc: 'Second summer training.', why: 'Builds on Training 1.' },
+      { id: 'PR1', name: 'Program Requirement 1 (E2)', cr: 3, cat: 'E', pre: [], min: 6, k: 2, desc: 'Elective in track (renameable).', why: 'Elective slot for specialization.' },
+      { id: 'PR2', name: 'Program Requirement 2 (E2)', cr: 3, cat: 'E', pre: [], min: 6, k: 2, desc: 'Elective in track (renameable).', why: 'Elective slot for specialization.' },
+      { id: 'PR3', name: 'Program Requirement 3 (E2)', cr: 3, cat: 'E', pre: [], min: 7, k: 2, desc: 'Elective in track (renameable).', why: 'Elective slot for specialization.' },
+      { id: 'PR4', name: 'Program Requirement 4 (E3)', cr: 3, cat: 'E', pre: [], min: 7, k: 2, desc: 'Elective in track (renameable).', why: 'Elective slot for specialization.' },
+      { id: 'PR5', name: 'Program Requirement 5 (E2)', cr: 3, cat: 'E', pre: [], min: 8, k: 2, desc: 'Elective in track (renameable).', why: 'Elective slot for specialization.' },
+      { id: 'PR6', name: 'Program Requirement 6 (E2)', cr: 3, cat: 'E', pre: [], min: 8, k: 2, desc: 'Elective in track (renameable).', why: 'Elective slot for specialization.' },
+      { id: 'PR7', name: 'Program Requirement 7 (E3)', cr: 3, cat: 'E', pre: [], min: 8, k: 2, desc: 'Elective in track (renameable).', why: 'Elective slot for specialization.' }
+    ];
+
+    const COURSE_MAP = Object.fromEntries(COURSES.map(c => [c.id, c]));
+    const CAT_NAMES = { F: 'Faculty', D: 'Discipline', P: 'Program', U: 'University', E: 'Elective', T: 'Training' };
+
+    const DEFAULT_DONE = [
+      'CHES001','GENS001','GENS002','INTS001','PHYS001','EMCS001',
+      'INTS005','MTHS002','MTHS003','EMCS002','PHYS002'
+    ];
+    const DEFAULT_CURR = [
+      'MCNS202','MDPS133','MDPS217','MDPS261','MDPS241','MTHS104'
+    ];
+    const DEFAULT_PLAN = {
+      4: ['EPES201','CMPS118','MCNS101','MTHS102','MDPS251','GENS005','GENS004','MEES280'],
+      5: ['MDPS355','EPES303','CMPS102','MTHS204','MTHS114','GENS120'],
+      6: ['MDPS352','EPES305','CMPS201','GENS110','PR1','PR2'],
+      7: ['MDPS372','MDPS374','EPES451','MDPS479','GENS3XX','PR3'],
+      8: ['MDPS473','MDPS423','MDPS371','MDPS470','MEES481','PR4','PR5'],
+      9: ['MCNS326','MDPS242','EPES450','MEES482','PR6','PR7']
+    };
+
+    /* ========================================================================
+       2. DEPENDENCY GRAPH HELPERS (DEPENDENTS & DEPTH)
+       ======================================================================== */
+    const DEPENDENTS = {};
+    COURSES.forEach(c => { DEPENDENTS[c.id] = []; });
+    COURSES.forEach(c => {
+      c.pre.forEach(p => {
+        if (DEPENDENTS[p]) DEPENDENTS[p].push(c.id);
+      });
+    });
+
+    const DEPTH_MEMO = {};
+    function getDepth(id) {
+      if (DEPTH_MEMO[id] !== undefined) return DEPTH_MEMO[id];
+      const deps = DEPENDENTS[id] || [];
+      if (!deps.length) return (DEPTH_MEMO[id] = 0);
+      return (DEPTH_MEMO[id] = 1 + Math.max(...deps.map(getDepth)));
+    }
+    COURSES.forEach(c => getDepth(c.id));
+
+    /* ========================================================================
+       3. STATE MANAGEMENT, PERSISTENCE & UNDO STACK
+       ======================================================================== */
+    let S = null;
+    const UNDO_STACK = [];
+    const MAX_UNDO = 30;
+
+    // UI transient state (not persisted)
+    const UI = {
+      tab: 'plan',
+      issuesOpen: false,
+      showAllSuggestions: false,
+      notPlacedOpen: false,
+      search: '',
+      filter: 'all',
+      sugFilter: 'all',
+      copiedSem: null,
+      confirmDeleteHistIdx: null
+    };
+
+    /* ========================================================================
+       2B. CUFE GPA ENGINE & TRANSFERED-0 DEFAULT SEED
+       ======================================================================== */
+    const CUFE_GRADES = [
+      ['A+', 4.0], ['A', 4.0], ['A-', 3.7],
+      ['B+', 3.3], ['B', 3.0], ['B-', 2.7],
+      ['C+', 2.3], ['C', 2.0], ['C-', 1.7],
+      ['D+', 1.3], ['D', 1.0], ['F', 0.0]
+    ];
+    const GRADE_POINTS = Object.fromEntries(CUFE_GRADES);
+
+    function normGrade(g) {
+      const s = String(g ?? '').replace(/[\u2212\u2013\u2014]/g, '-').trim().toUpperCase();
+      return GRADE_POINTS[s] !== undefined ? s : '';
+    }
+
+    function gradePts(g) {
+      const ng = normGrade(g);
+      return ng ? GRADE_POINTS[ng] : null;
+    }
+
+    function gradeSelectOptions(selected, showPts) {
+      const cur = normGrade(selected);
+      return `<option value="" ${!cur ? 'selected' : ''}>—</option>` +
+        CUFE_GRADES.map(([g, p]) =>
+          `<option value="${g}" ${cur === g ? 'selected' : ''}>${showPts ? `${g} (${p.toFixed(1)})` : g}</option>`
+        ).join('');
+    }
+
+    function computeGPA(courses) {
+      let qp = 0, cr = 0, count = 0, excludedCr = 0, ungradedCount = 0;
+      (courses || []).forEach(c => {
+        const ccr = Math.max(0, Number(c.cr) || 0);
+        const pts = gradePts(c.g);
+        if (c.ex) {
+          excludedCr += ccr;
+          return;
+        }
+        if (pts === null) {
+          ungradedCount += 1;
+          return;
+        }
+        qp += ccr * pts;
+        cr += ccr;
+        count += 1;
+      });
+      return { qp, cr, gpa: cr > 0 ? qp / cr : null, count, excludedCr, ungradedCount };
+    }
+
+    const TRANSFERED_0_SEED = {
+      n: 0,
+      t: 'Transfered-0',
+      cs: [
+        { id: 'CHES001', n: 'Chemistry for Engineers', cr: 2, g: 'B+', nt: '', ex: true },
+        { id: 'EMCS001', n: 'Engineering Mechanics- Dynamics', cr: 3, g: 'C+', nt: '', ex: true },
+        { id: 'EMCS002', n: 'Engineering Mechanics - Statics', cr: 2, g: 'C-', nt: '', ex: true },
+        { id: 'GENS001', n: 'Critical and Creative Thinking', cr: 2, g: 'B', nt: '', ex: true },
+        { id: 'GENS002', n: 'Societal Issues', cr: 2, g: 'A-', nt: '', ex: true },
+        { id: 'INTS001', n: 'Engineering Graphics', cr: 3, g: 'A', nt: '', ex: true },
+        { id: 'INTS005', n: 'Information Technology', cr: 2, g: 'A-', nt: '', ex: true },
+        { id: 'MDPS001', n: 'Fundamentals of Manufacturing Engineering', cr: 2, g: 'A-', nt: '', ex: true },
+        { id: 'MTHS002', n: 'Calculus I', cr: 3, g: 'C-', nt: '', ex: true },
+        { id: 'MTHS003', n: 'Calculus 2', cr: 3, g: 'B-', nt: '', ex: true },
+        { id: 'PHYS001', n: 'Mechanical Properties of Matter and Thermodynamics', cr: 3, g: 'B-', nt: '', ex: true },
+        { id: 'PHYS002', n: 'Electricity and Magnetism', cr: 3, g: 'D+', nt: '', ex: true }
+      ]
+    };
+
+    function cloneTransferedSeed() {
+      return {
+        n: TRANSFERED_0_SEED.n,
+        t: TRANSFERED_0_SEED.t,
+        cs: TRANSFERED_0_SEED.cs.map(c => ({ ...c }))
+      };
+    }
+
+    function createDefaultState() {
+      const st = {};
+      DEFAULT_DONE.forEach(id => { st[id] = 'd'; });
+      DEFAULT_CURR.forEach(id => { st[id] = 'c'; });
+      const pl = {};
+      Object.entries(DEFAULT_PLAN).forEach(([sem, ids]) => {
+        ids.forEach(id => { pl[id] = Number(sem); });
+      });
+      return {
+        n: 9,
+        cap: 19,
+        st,
+        pl,
+        nm: {},
+        nt: {},
+        bl: {},
+        lk: {},
+        pg: {},
+        hs: [cloneTransferedSeed()],
+        hsSeeded: true,
+        b: 4,
+        sel: 4,
+        th: ''
+      };
+    }
+
+    function clean(state) {
+      if (!state || typeof state !== 'object') return createDefaultState();
+      state.n = [8, 9, 10].includes(Number(state.n)) ? Number(state.n) : 9;
+      state.cap = [18, 19, 21].includes(Number(state.cap)) ? Number(state.cap) : 19;
+      state.b = Math.min(state.n + 1, Math.max(1, Math.floor(Number(state.b) || 4)));
+      state.sel = state.b > state.n
+        ? state.n
+        : Math.min(state.n, Math.max(state.b, Math.floor(Number(state.sel) || state.b)));
+      state.th = ['light', 'dark', ''].includes(state.th) ? state.th : '';
+
+      state.st = state.st && typeof state.st === 'object' ? state.st : {};
+      state.pl = state.pl && typeof state.pl === 'object' ? state.pl : {};
+      state.nm = state.nm && typeof state.nm === 'object' ? state.nm : {};
+      state.nt = state.nt && typeof state.nt === 'object' ? state.nt : {};
+      state.bl = state.bl && typeof state.bl === 'object' ? state.bl : {};
+      state.lk = state.lk && typeof state.lk === 'object' ? state.lk : {};
+      state.pg = state.pg && typeof state.pg === 'object' ? state.pg : {};
+      state.hs = Array.isArray(state.hs) ? state.hs : [];
+
+      // Strip invalid course IDs (note: hs keeps custom non-map courses like MDPS001)
+      ['st', 'pl', 'nm', 'nt', 'bl', 'lk', 'pg'].forEach(key => {
+        Object.keys(state[key]).forEach(id => {
+          if (!COURSE_MAP[id]) delete state[key][id];
+        });
+      });
+
+      // Validate st
+      Object.keys(state.st).forEach(id => {
+        if (state.st[id] !== 'd' && state.st[id] !== 'c') delete state.st[id];
+      });
+
+      // Validate bl
+      Object.keys(state.bl).forEach(id => {
+        if (!Array.isArray(state.bl[id])) {
+          delete state.bl[id];
+        } else {
+          state.bl[id] = [...new Set(state.bl[id].map(Number).filter(v => Number.isInteger(v) && v >= 1))];
+          if (!state.bl[id].length) delete state.bl[id];
+        }
+      });
+
+      // Validate pl
+      Object.keys(state.pl).forEach(id => {
+        const c = COURSE_MAP[id];
+        const v = Number(state.pl[id]);
+        if (!c || state.st[id] === 'd' || state.st[id] === 'c' || c.cat === 'T' || isNaN(v)) {
+          delete state.pl[id];
+          return;
+        }
+        if (v < state.b - 0.5 || v > state.n) {
+          delete state.pl[id];
+          return;
+        }
+        if (v % 1 !== 0) {
+          const base = v - 0.5;
+          const validSummer = Number.isInteger(base) && base % 2 === 0 && v >= state.b - 0.5 && v < state.n;
+          if (!validSummer) delete state.pl[id];
+        } else if (v < state.b) {
+          delete state.pl[id];
+        }
+      });
+
+      // Validate lk: keep only courses currently planned in an integer semester
+      Object.keys(state.lk).forEach(id => {
+        const p = state.pl[id];
+        if (!state.lk[id] || p === undefined || !Number.isInteger(Number(p))) {
+          delete state.lk[id];
+        } else {
+          state.lk[id] = true;
+        }
+      });
+
+      // Validate pg: predicted grades only for currently in-progress courses
+      Object.keys(state.pg).forEach(id => {
+        const ng = normGrade(state.pg[id]);
+        if (state.st[id] !== 'c' || !ng) {
+          delete state.pg[id];
+        } else {
+          state.pg[id] = ng;
+        }
+      });
+
+      // Normalize hs entries (keep custom courses intact)
+      state.hs = state.hs
+        .filter(h => h && typeof h === 'object')
+        .map(h => ({
+          n: Number.isFinite(Number(h.n)) ? Number(h.n) : 0,
+          t: String(h.t || `Term ${h.n ?? ''}`).trim() || 'Term',
+          cs: Array.isArray(h.cs) ? h.cs
+            .filter(c => c && typeof c === 'object')
+            .map(c => ({
+              id: String(c.id || '').trim().toUpperCase(),
+              n: String(c.n || c.id || '').trim(),
+              cr: Math.max(0, Number(c.cr) || 0),
+              g: normGrade(c.g),
+              nt: c.nt ? String(c.nt) : '',
+              ex: Boolean(c.ex)
+            })) : []
+        }));
+
+      // Seed Transfered-0 exactly once (even if migrating an existing mep2 with hs: [])
+      state.hsSeeded = Boolean(state.hsSeeded);
+      if (!state.hsSeeded) {
+        const hasTransfer = state.hs.some(h => h.n === 0 && h.t.toLowerCase() === 'transfered-0');
+        if (!hasTransfer) {
+          state.hs.push(cloneTransferedSeed());
+        }
+        state.hsSeeded = true;
+      }
+
+      return state;
+    }
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem('mep2') || localStorage.getItem('mep1');
+        if (raw) {
+          S = clean(JSON.parse(raw));
+          saveState();
+          return;
+        }
+      } catch (e) {
+        console.warn('Failed to load state, using defaults.', e);
+      }
+      S = clean(createDefaultState());
+      saveState();
+    }
+
+    function saveState() {
+      try {
+        localStorage.setItem('mep2', JSON.stringify(S));
+      } catch (e) {
+        console.warn('localStorage write failed:', e);
+      }
+    }
+
+    function pushUndo() {
+      UNDO_STACK.push(JSON.stringify(S));
+      if (UNDO_STACK.length > MAX_UNDO) UNDO_STACK.shift();
+    }
+
+    function undo() {
+      if (!UNDO_STACK.length) return;
+      try {
+        S = clean(JSON.parse(UNDO_STACK.pop()));
+        saveState();
+        applyTheme();
+        render();
+        toast('Reverted last change.');
+      } catch (e) {
+        toast('Could not undo.');
+      }
+    }
+
+    function applyTheme() {
+      if (S.th === 'light') {
+        document.documentElement.setAttribute('data-theme', 'light');
+      } else {
+        document.documentElement.removeAttribute('data-theme');
+      }
+    }
+
+    /* ========================================================================
+       4. BUSINESS LOGIC & CONSTRAINTS
+       ======================================================================== */
+    function term(k) {
+      if (k % 1 !== 0) {
+        const base = Math.floor(k);
+        return 'Summer ' + (2027 + Math.floor((base - 4) / 2));
+      }
+      return (k % 2 ? 'Fall ' : 'Spring ') + (2027 + Math.floor((k - 4) / 2));
+    }
+
+    function shortTerm(k) {
+      if (k % 1 !== 0) {
+        const base = Math.floor(k);
+        return "Sum '" + String(2027 + Math.floor((base - 4) / 2)).slice(-2);
+      }
+      const yr = String(2027 + Math.floor((k - 4) / 2)).slice(-2);
+      return (k % 2 ? 'Fall ' : 'Spr ') + "'" + yr;
+    }
+
+    function courseReason(c) {
+      const deps = (DEPENDENTS[c.id] || []).filter(id => COURSE_MAP[id]);
+      const depth = getDepth(c.id);
+      const parts = [];
+      if (deps.length) {
+        const names = deps.slice(0, 2).map(id => cname(id));
+        const extra = deps.length > 2 ? ` +${deps.length - 2}` : '';
+        parts.push(`Unlocks ${names.join(', ')}${extra}`);
+      }
+      if (depth >= 3) {
+        parts.push('On longest chain');
+      }
+      if (parts.length) return parts.join(' · ');
+      if (c.id.startsWith('GENS') || c.id.startsWith('MTHS')) {
+        return c.cr <= 2 ? 'Lightweight GENS/MTHS' : 'Flexible GENS/MTHS';
+      }
+      if (c.why) return c.why;
+      return c.desc || '';
+    }
+
+    function sortByCriticality(list) {
+      return [...list].sort((a, b) => {
+        const da = getDepth(a.id), db = getDepth(b.id);
+        if (db !== da) return db - da;
+        const ua = (DEPENDENTS[a.id] || []).length, ub = (DEPENDENTS[b.id] || []).length;
+        if (ub !== ua) return ub - ua;
+        const ca = isCore(a) ? 1 : 0, cb = isCore(b) ? 1 : 0;
+        if (cb !== ca) return cb - ca;
+        if (b.cr !== a.cr) return b.cr - a.cr;
+        return a.id.localeCompare(b.id);
+      });
+    }
+
+    function cname(c) {
+      const id = typeof c === 'string' ? c : c.id;
+      return S.nm[id] || COURSE_MAP[id].name;
+    }
+
+    function isCore(c) {
+      return (c.cat === 'D' || c.cat === 'P') && c.cr >= 3;
+    }
+
+    function canRename(c) {
+      return c.cat === 'E' || c.id === 'GENS3XX';
+    }
+
+    function isSummerEligibleCourse(c) {
+      return c.id.startsWith('GENS') || c.id.startsWith('MTHS');
+    }
+
+    function have(id, s) {
+      const c = COURSE_MAP[id];
+      if (!c) return false;
+      if (S.st[id] === 'd' || S.st[id] === 'c' || c.cat === 'T') return true;
+      return S.pl[id] !== undefined && S.pl[id] < s;
+    }
+
+    function ok(c, s) {
+      if (s < (c.min || 1)) return false;
+      if ((S.bl[c.id] || []).includes(s)) return false;
+      return c.pre.every(p => have(p, s));
+    }
+
+    function ok2(c, s) {
+      return c.pre.every(p => have(p, s));
+    }
+
+    function blockSem(id, s) {
+      if (!Number.isInteger(s) || s < 1) return;
+      if (!S.bl[id]) S.bl[id] = [];
+      if (!S.bl[id].includes(s)) S.bl[id].push(s);
+    }
+
+    function unblockSem(id, s) {
+      if (!S.bl[id] || !S.bl[id].length) return;
+      S.bl[id] = S.bl[id].filter(x => x !== s);
+      if (!S.bl[id].length) delete S.bl[id];
+    }
+
+    function coursesInSem(s) {
+      return COURSES.filter(c => S.pl[c.id] === s);
+    }
+
+    function semLoad(s) {
+      return coursesInSem(s).reduce((sum, c) => sum + c.cr, 0);
+    }
+
+    function getSummerSlots() {
+      const slots = [];
+      for (let k = 2; k < S.n; k += 2) {
+        if (k >= S.b - 1) slots.push(k + 0.5);
+      }
+      return slots;
+    }
+
+    function summerFixedTraining(slot) {
+      const list = [];
+      if (slot === 4.5 && S.st['MEES281'] !== 'd') list.push(COURSE_MAP['MEES281']);
+      if (slot === 6.5 && S.st['MEES381'] !== 'd') list.push(COURSE_MAP['MEES381']);
+      return list;
+    }
+
+    function summerStats(slot) {
+      const fixed = summerFixedTraining(slot);
+      const placed = coursesInSem(slot);
+      const count = fixed.length + placed.length;
+      const cr = fixed.reduce((a, c) => a + c.cr, 0) + placed.reduce((a, c) => a + c.cr, 0);
+      return { fixed, placed, count, cr };
+    }
+
+    function getTraining1Credits() {
+      let cr = 0;
+      COURSES.forEach(c => {
+        if (c.cat === 'T') return;
+        if (S.st[c.id] === 'd' || S.st[c.id] === 'c') cr += c.cr;
+        else if (S.pl[c.id] !== undefined && S.pl[c.id] <= 4) cr += c.cr;
+      });
+      return cr;
+    }
+
+    function getTraining1Status() {
+      const applicable = S.b <= 4 && S.st['MEES281'] !== 'd';
+      const cr = getTraining1Credits();
+      const hasG4 = have('GENS004', 5);
+      const hasG5 = have('GENS005', 5);
+      const missing = [];
+      if (cr < 60) missing.push(`${60 - cr} more CR (currently ${cr}/60)`);
+      if (!hasG4) missing.push('GENS004');
+      if (!hasG5) missing.push('GENS005');
+      return { applicable, cr, hasG4, hasG5, missing, met: missing.length === 0 };
+    }
+
+    function getStats() {
+      let done = 0, curr = 0, planned = 0, unplaced = 0;
+      let trainingDone = 0, trainingPlanned = 0;
+      COURSES.forEach(c => {
+        if (c.cat === 'T') {
+          if (S.st[c.id] === 'd') trainingDone += c.cr;
+          else trainingPlanned += c.cr;
+          return;
+        }
+        if (S.st[c.id] === 'd') done += c.cr;
+        else if (S.st[c.id] === 'c') curr += c.cr;
+        else if (S.pl[c.id] !== undefined) planned += c.cr;
+        else unplaced += c.cr;
+      });
+      const trainingTotal = trainingDone + trainingPlanned;
+      const total = done + curr + planned + unplaced + trainingTotal;
+      return { done, curr, planned, unplaced, trainingDone, trainingPlanned, trainingTotal, total };
+    }
+
+    function detectIssues() {
+      const issues = [];
+
+      // 1. Regular semester cap & prereq / minSem / blocked checks
+      for (let s = S.b; s <= S.n; s++) {
+        const list = coursesInSem(s);
+        const load = list.reduce((a, c) => a + c.cr, 0);
+        if (load > S.cap) {
+          issues.push({
+            type: 'cap',
+            sem: s,
+            tab: 'plan',
+            msg: `Semester ${s} (${term(s)}) exceeds credit limit: ${load} / ${S.cap} CR`
+          });
+        }
+        list.forEach(c => {
+          if (s < (c.min || 1)) {
+            issues.push({
+              type: 'min',
+              sem: s,
+              tab: 'plan',
+              msg: `${c.id} in Sem ${s} requires at least Semester ${c.min}`
+            });
+          }
+          if ((S.bl[c.id] || []).includes(s)) {
+            issues.push({
+              type: 'blocked',
+              sem: s,
+              tab: 'plan',
+              msg: `${c.id} is marked blocked in Semester ${s}`
+            });
+          }
+          const missing = c.pre.filter(p => !have(p, s));
+          if (missing.length) {
+            issues.push({
+              type: 'prereq',
+              sem: s,
+              tab: 'plan',
+              msg: `${c.id} in Sem ${s} is missing prerequisite${missing.length > 1 ? 's' : ''}: ${missing.join(', ')}`
+            });
+          }
+        });
+      }
+
+      // 2. Training 1 rule (60 CR + GENS004 + GENS005 by end of Sem 4)
+      const t1 = getTraining1Status();
+      if (t1.applicable && !t1.met) {
+        issues.push({
+          type: 'training',
+          sem: 4,
+          tab: 'plan',
+          msg: `Training 1 missing ${t1.missing.join(' · ')} by end of Sem 4`
+        });
+      }
+
+      // 3. Summer limits
+      getSummerSlots().forEach(slot => {
+        const st = summerStats(slot);
+        if (st.count > 2 || st.cr > 6) {
+          issues.push({
+            type: 'summer',
+            sem: slot,
+            tab: 'all',
+            filter: 'summer',
+            msg: `${term(slot)} exceeds summer limit (${st.count}/2 courses, ${st.cr}/6 CR)`
+          });
+        }
+        st.placed.forEach(c => {
+          const missing = c.pre.filter(p => !have(p, slot));
+          if (missing.length) {
+            issues.push({
+              type: 'summer-prereq',
+              sem: slot,
+              tab: 'all',
+              filter: 'summer',
+              msg: `${c.id} in ${term(slot)} is missing prerequisite: ${missing.join(', ')}`
+            });
+          }
+        });
+      });
+
+      // 4. Unplaced credits
+      const stats = getStats();
+      if (stats.unplaced > 0) {
+        issues.push({
+          type: 'unplaced',
+          sem: S.sel,
+          tab: 'all',
+          filter: 'unplaced',
+          msg: `${stats.unplaced} CR remaining not placed in any semester`
+        });
+      }
+
+      return issues;
+    }
+
+    /* ========================================================================
+       5. AUTO-PLAN ALGORITHM (3-PASS WITH LOCKS, BLOCKLIST, PREREQ & REBALANCING)
+       ======================================================================== */
+    function autoPlan() {
+      pushUndo();
+
+      // Preserve summer placements AND locked regular-semester courses; NEVER mutate S.bl
+      Object.keys(S.pl).forEach(id => {
+        if (S.pl[id] % 1 === 0 && !S.lk[id]) delete S.pl[id];
+      });
+
+      const lockedCount = Object.keys(S.lk).filter(id => S.lk[id] && S.pl[id] !== undefined && Number.isInteger(S.pl[id])).length;
+
+      const PRIORITY_TOP = ['GENS004', 'GENS005', 'MCNS101'];
+      const sems = [];
+      for (let s = S.b; s <= S.n; s++) sems.push(s);
+
+      // Compute latest valid semester for any course based on transitive locked descendants
+      const maxSemMemo = {};
+      const getMaxAllowedSem = (id) => {
+        if (maxSemMemo[id] !== undefined) return maxSemMemo[id];
+        let limit = S.n;
+        const deps = DEPENDENTS[id] || [];
+        for (const dId of deps) {
+          if (S.lk[dId] && S.pl[dId] !== undefined && Number.isInteger(S.pl[dId])) {
+            limit = Math.min(limit, S.pl[dId] - 1);
+          } else {
+            limit = Math.min(limit, getMaxAllowedSem(dId) - (S.st[dId] === 'd' || S.st[dId] === 'c' ? 0 : 1));
+          }
+        }
+        return (maxSemMemo[id] = Math.max(S.b, limit));
+      };
+
+      const isSchedulable = (c) =>
+        c.cat !== 'T' &&
+        S.st[c.id] !== 'd' &&
+        S.st[c.id] !== 'c' &&
+        S.pl[c.id] === undefined;
+
+      const semCore = (s) => coursesInSem(s).filter(isCore).length;
+
+      const canPlaceAt = (c, dst) => {
+        if (S.lk[c.id]) return false;
+        if (!ok(c, dst)) return false;
+        const deps = DEPENDENTS[c.id] || [];
+        return deps.every(dId => S.pl[dId] === undefined || S.pl[dId] > dst);
+      };
+
+      const training1Snap = () => ({
+        cr: getTraining1Credits(),
+        g4: have('GENS004', 5),
+        g5: have('GENS005', 5)
+      });
+
+      const preservesT1 = (before, after) => {
+        if (S.b > 4 || S.st['MEES281'] === 'd') return true;
+        if (before.cr >= 60 && after.cr < 60) return false;
+        if (before.g4 && !after.g4) return false;
+        if (before.g5 && !after.g5) return false;
+        return true;
+      };
+
+      const getSpread = () => {
+        const loads = sems.map(s => semLoad(s));
+        return Math.max(...loads) - Math.min(...loads);
+      };
+
+      const pri = (a, b) => {
+        const pa = PRIORITY_TOP.indexOf(a.id);
+        const pb = PRIORITY_TOP.indexOf(b.id);
+        if (pa !== -1 || pb !== -1) {
+          if (pa === -1) return 1;
+          if (pb === -1) return -1;
+          return pa - pb;
+        }
+        const ma = getMaxAllowedSem(a.id), mb = getMaxAllowedSem(b.id);
+        if (ma !== mb) return ma - mb;
+        const da = getDepth(a.id), db = getDepth(b.id);
+        if (db !== da) return db - da;
+        const ua = (DEPENDENTS[a.id] || []).length, ub = (DEPENDENTS[b.id] || []).length;
+        if (ub !== ua) return ub - ua;
+        if (b.k !== a.k) return b.k - a.k;
+        const ca = isCore(a) ? 1 : 0, cb = isCore(b) ? 1 : 0;
+        if (cb !== ca) return cb - ca;
+        return b.cr - a.cr;
+      };
+
+      // ---- Pass 1: Initial placement targeting even credits & core spread ----
+      for (let s = S.b; s <= S.n; s++) {
+        const semsLeft = S.n - s + 1;
+        const remCourses = COURSES.filter(isSchedulable);
+        const remCR = remCourses.reduce((sum, c) => sum + c.cr, 0);
+        const remCore = remCourses.filter(isCore).length;
+
+        let load = semLoad(s);
+        let cores = semCore(s);
+        const targetCR = Math.min(S.cap, Math.ceil((load + remCR) / semsLeft));
+        const maxCore = Math.max(1, Math.ceil((cores + remCore) / semsLeft));
+
+        let placedAny = true;
+        while (placedAny) {
+          placedAny = false;
+          const candidates = COURSES.filter(c => {
+            if (!isSchedulable(c) || !ok(c, s)) return false;
+            if (s > getMaxAllowedSem(c.id)) return false;
+            if (load + c.cr > S.cap) return false;
+            const isT1Must = s <= 4 && (c.id === 'GENS004' || c.id === 'GENS005');
+            if (!isT1Must && load + c.cr > targetCR) return false;
+            if (isCore(c) && cores >= maxCore && !isT1Must) return false;
+            return true;
+          }).sort(pri);
+
+          if (!candidates.length) break;
+
+          const pick = candidates[0];
+          S.pl[pick.id] = s;
+          load += pick.cr;
+          if (isCore(pick)) cores += 1;
+          placedAny = true;
+        }
+      }
+
+      // ---- Pass 2: Place leftovers into lowest-load valid semester until stable ----
+      let progress = true;
+      while (progress) {
+        progress = false;
+        const leftovers = COURSES.filter(isSchedulable).sort(pri);
+
+        for (const c of leftovers) {
+          const maxSem = getMaxAllowedSem(c.id);
+          const validSems = sems.filter(s => s <= maxSem && ok(c, s) && semLoad(s) + c.cr <= S.cap);
+          if (!validSems.length) continue;
+
+          const isLeaf = getDepth(c.id) === 0;
+          validSems.sort((a, b) => {
+            const la = semLoad(a), lb = semLoad(b);
+            if (la !== lb) return la - lb;
+            const ca = semCore(a), cb = semCore(b);
+            if (ca !== cb) return ca - cb;
+            return isLeaf ? (b - a) : (a - b);
+          });
+
+          S.pl[c.id] = validSems[0];
+          progress = true;
+        }
+      }
+
+      // ---- Pass 3: Credit & core smoothing (max 200 iterations guard; never touch locked) ----
+      let guard = 0;
+      while (guard++ < 200) {
+        let moved = false;
+        const t1Before = training1Snap();
+
+        // 3a. Credit smoothing: move from heaviest to lighter semester when gap >= 2
+        const byLoadDesc = [...sems].sort((a, b) => semLoad(b) - semLoad(a));
+        const byLoadAsc = [...sems].sort((a, b) => semLoad(a) - semLoad(b));
+
+        for (const src of byLoadDesc) {
+          const lSrc = semLoad(src);
+          for (const dst of byLoadAsc) {
+            if (dst === src) continue;
+            const lDst = semLoad(dst);
+            if (lSrc - lDst < 2) break;
+
+            const moveCandidates = coursesInSem(src).filter(c => !S.lk[c.id]).sort((a, b) => {
+              const ca = isCore(a) ? 1 : 0, cb = isCore(b) ? 1 : 0;
+              if (ca !== cb) return ca - cb; // non-core first
+              const da = getDepth(a.id), db = getDepth(b.id);
+              if (da !== db) return da - db; // depth 0 first
+              return a.cr - b.cr;
+            });
+
+            for (const c of moveCandidates) {
+              if (lDst + c.cr > S.cap) continue;
+              const newGap = Math.abs((lSrc - c.cr) - (lDst + c.cr));
+              if (newGap >= (lSrc - lDst)) continue;
+
+              const oldSem = S.pl[c.id];
+              S.pl[c.id] = dst;
+              if (canPlaceAt(c, dst) && preservesT1(t1Before, training1Snap())) {
+                moved = true;
+                break;
+              }
+              S.pl[c.id] = oldSem;
+            }
+            if (moved) break;
+          }
+          if (moved) break;
+        }
+        if (moved) continue;
+
+        // 3b. Core smoothing: rebalance any semester with >= 4 core courses
+        const oldSpread = getSpread();
+        const heavyCoreSems = [...sems].filter(s => semCore(s) >= 4).sort((a, b) => semCore(b) - semCore(a));
+
+        for (const src of heavyCoreSems) {
+          const cSrc = semCore(src);
+          const lSrc = semLoad(src);
+          const lightCoreTargets = [...sems]
+            .filter(d => d !== src && semCore(d) <= cSrc - 2)
+            .sort((a, b) => semCore(a) - semCore(b) || semLoad(a) - semLoad(b));
+
+          const srcCores = coursesInSem(src)
+            .filter(x => isCore(x) && !S.lk[x.id])
+            .sort((a, b) => getDepth(a.id) - getDepth(b.id));
+
+          // First try moving a core course directly
+          for (const dst of lightCoreTargets) {
+            const lDst = semLoad(dst);
+            for (const coreC of srcCores) {
+              if (lDst + coreC.cr > S.cap) continue;
+              const oldSem = S.pl[coreC.id];
+              S.pl[coreC.id] = dst;
+              if (
+                canPlaceAt(coreC, dst) &&
+                getSpread() <= Math.max(oldSpread, 1) &&
+                preservesT1(t1Before, training1Snap())
+              ) {
+                moved = true;
+                break;
+              }
+              S.pl[coreC.id] = oldSem;
+            }
+            if (moved) break;
+          }
+          if (moved) break;
+
+          // Otherwise try swapping a core course in src with a non-core course in dst
+          for (const dst of lightCoreTargets) {
+            const lDst = semLoad(dst);
+            const dstNonCores = coursesInSem(dst)
+              .filter(x => !isCore(x) && !S.lk[x.id])
+              .sort((a, b) => getDepth(a.id) - getDepth(b.id));
+            for (const coreC of srcCores) {
+              for (const nonCoreC of dstNonCores) {
+                const newSrcLoad = lSrc - coreC.cr + nonCoreC.cr;
+                const newDstLoad = lDst - nonCoreC.cr + coreC.cr;
+                if (newSrcLoad > S.cap || newDstLoad > S.cap) continue;
+
+                S.pl[coreC.id] = dst;
+                S.pl[nonCoreC.id] = src;
+
+                if (
+                  canPlaceAt(coreC, dst) &&
+                  canPlaceAt(nonCoreC, src) &&
+                  getSpread() <= Math.max(oldSpread, 1) &&
+                  preservesT1(t1Before, training1Snap())
+                ) {
+                  moved = true;
+                  break;
+                }
+
+                // Revert swap
+                S.pl[coreC.id] = src;
+                S.pl[nonCoreC.id] = dst;
+              }
+              if (moved) break;
+            }
+            if (moved) break;
+          }
+          if (moved) break;
+        }
+
+        if (!moved) break;
+      }
+
+      clean(S);
+      saveState();
+      render();
+      toast(lockedCount > 0
+        ? `Auto-planned remaining semesters (kept ${lockedCount} locked course${lockedCount === 1 ? '' : 's'}).`
+        : 'Auto-planned and balanced remaining semesters.'
+      );
+    }
+
+    /* ========================================================================
+       6. CLIPBOARD & TOAST UTILITIES
+       ======================================================================== */
+    function copyText(text, successMsg) {
+      const fallback = () => {
+        const ta = document.createElement('textarea');
+        ta.value = text;
+        ta.style.position = 'fixed';
+        ta.style.opacity = '0';
+        document.body.appendChild(ta);
+        ta.select();
+        try {
+          document.execCommand('copy');
+          toast(successMsg || 'Copied to clipboard.');
+        } catch (e) {
+          toast('Copy failed.');
+        }
+        document.body.removeChild(ta);
+      };
+
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text).then(
+          () => toast(successMsg || 'Copied to clipboard.'),
+          fallback
+        );
+      } else {
+        fallback();
+      }
+    }
+
+    let toastTimer = null;
+    let toastFadeTimer = null;
+
+    function toast(msg) {
+      const container = document.getElementById('toastContainer');
+      if (toastTimer) { clearTimeout(toastTimer); toastTimer = null; }
+      if (toastFadeTimer) { clearTimeout(toastFadeTimer); toastFadeTimer = null; }
+      container.innerHTML = '';
+      const el = document.createElement('div');
+      el.className = 'toast';
+      el.innerHTML = `<span class="status-dot green"></span><span>${escapeHtml(msg)}</span>`;
+      container.appendChild(el);
+      toastTimer = setTimeout(() => {
+        el.style.opacity = '0';
+        el.style.transition = 'opacity 0.2s';
+        toastFadeTimer = setTimeout(() => {
+          el.remove();
+          toastFadeTimer = null;
+        }, 220);
+        toastTimer = null;
+      }, 2600);
+    }
+
+    function escapeHtml(str) {
+      return String(str ?? '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    /* ========================================================================
+       7. RENDERING — TOP BAR, TABS & OVERVIEW
+       ======================================================================== */
+    function renderGlobalControls() {
+      const el = document.getElementById('globalControls');
+      el.innerHTML = `
+        <div class="seg-group" aria-label="Semester track">
+          <span class="seg-label">Track</span>
+          ${[8, 9, 10].map(v => `
+            <button class="seg-btn ${S.n === v ? 'active' : ''}" data-action="set-n" data-val="${v}">${v}</button>
+          `).join('')}
+        </div>
+
+        <div class="seg-group" aria-label="Credit cap">
+          <span class="seg-label">Cap</span>
+          ${[18, 19, 21].map(v => `
+            <button class="seg-btn ${S.cap === v ? 'active' : ''}" data-action="set-cap" data-val="${v}">${v}</button>
+          `).join('')}
+        </div>
+
+        <button class="btn btn-primary" data-action="auto-plan">Auto-plan</button>
+        <button class="btn btn-ghost" data-action="undo" title="Undo last change (Ctrl+Z)" ${UNDO_STACK.length ? '' : 'disabled'}>
+          Undo${UNDO_STACK.length ? ` <span class="tabular" style="color:var(--mute);font-size:11px;">(${UNDO_STACK.length})</span>` : ''}
+        </button>
+        <button class="btn btn-quiet" data-action="toggle-theme" title="Switch light / dark theme">
+          ${S.th === 'light' ? 'Dark' : 'Light'}
+        </button>
+      `;
+    }
+
+    function renderTabsBar() {
+      const tabsBar = document.getElementById('tabsBar');
+      const items = [
+        { id: 'plan', label: 'Plan', count: null },
+        { id: 'all', label: 'All courses', count: COURSES.length },
+        { id: 'history', label: 'History', count: S.hs.length },
+        { id: 'backup', label: 'Backup', count: null }
+      ];
+      tabsBar.innerHTML = items.map(t => `
+        <button class="tab-btn ${UI.tab === t.id ? 'active' : ''}" data-tab="${t.id}" role="tab" aria-selected="${UI.tab === t.id}">
+          ${t.label}${t.count !== null ? ` <span class="tab-count">${t.count}</span>` : ''}
+        </button>
+      `).join('');
+    }
+
+    function renderOverview() {
+      const band = document.getElementById('overviewBand');
+      if (UI.tab !== 'plan') {
+        band.classList.add('hidden');
+        return;
+      }
+      band.classList.remove('hidden');
+
+      const stats = getStats();
+      const issues = detectIssues();
+      const doneTotal = stats.done + stats.trainingDone;
+      const pct = (v) => stats.total ? ((v / stats.total) * 100).toFixed(2) : '0';
+
+      // Compact One-Line Degree Progress Strip
+      document.getElementById('degreeProgress').innerHTML = `
+        <div class="progress-strip-label">
+          <span class="progress-strip-title">Degree Progress</span>
+          <span class="progress-strip-total">${doneTotal + stats.curr + stats.planned + stats.trainingPlanned} / ${stats.total} CR</span>
+        </div>
+        <div class="progress-bar-track" role="progressbar" aria-valuenow="${doneTotal}" aria-valuemin="0" aria-valuemax="${stats.total}">
+          <div class="progress-seg" style="width:${pct(stats.done)}%;background:var(--ok);" title="Done: ${stats.done} CR"></div>
+          <div class="progress-seg" style="width:${pct(stats.curr)}%;background:var(--accent);" title="In Progress: ${stats.curr} CR"></div>
+          <div class="progress-seg" style="width:${pct(stats.planned)}%;background:var(--cat-F);opacity:0.55;" title="Planned: ${stats.planned} CR"></div>
+          <div class="progress-seg" style="width:${pct(stats.trainingTotal)}%;background:var(--cat-T);" title="Summer Training: ${stats.trainingTotal} CR"></div>
+          ${stats.unplaced > 0 ? `<div class="progress-seg" style="width:${pct(stats.unplaced)}%;background:var(--warn);" title="Not Placed: ${stats.unplaced} CR"></div>` : ''}
+        </div>
+        <div class="progress-legend">
+          <span class="progress-legend-item"><span class="progress-swatch" style="background:var(--ok)"></span>Done ${stats.done}</span>
+          <span class="progress-legend-item"><span class="progress-swatch" style="background:var(--accent)"></span>Now ${stats.curr}</span>
+          <span class="progress-legend-item"><span class="progress-swatch" style="background:var(--cat-F);opacity:0.65"></span>Plan ${stats.planned}</span>
+          <span class="progress-legend-item"><span class="progress-swatch" style="background:var(--cat-T)"></span>Train ${stats.trainingTotal}</span>
+          ${stats.unplaced > 0 ? `<span class="progress-legend-item"><span class="progress-swatch" style="background:var(--warn)"></span>Left ${stats.unplaced}</span>` : ''}
+        </div>
+      `;
+
+      // Tight 5-column KPI Strip
+      const doneCourses = COURSES.filter(c => c.cat !== 'T' && S.st[c.id] === 'd').length;
+      document.getElementById('kpiGrid').innerHTML = `
+        <div class="kpi-card">
+          <div class="kpi-label"><span class="status-dot green"></span>Done</div>
+          <div class="kpi-value">${stats.done}<span class="kpi-unit">CR</span></div>
+          <div class="kpi-sub">${doneCourses} courses completed</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-label"><span class="status-dot blue"></span>In Progress</div>
+          <div class="kpi-value">${stats.curr}<span class="kpi-unit">CR</span></div>
+          <div class="kpi-sub">Sem ${S.b - 1} · ${shortTerm(S.b - 1)}</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-label">Planned</div>
+          <div class="kpi-value">${stats.planned}<span class="kpi-unit">CR</span></div>
+          <div class="kpi-sub">${S.b > S.n ? `All semesters completed` : `Sem ${S.b}–${S.n} · +${stats.trainingTotal} CR training`}</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-label">${stats.unplaced > 0 ? '<span class="status-dot orange"></span>' : ''}Not Placed</div>
+          <div class="kpi-value ${stats.unplaced > 0 ? 'kpi-warn' : 'kpi-muted'}">${stats.unplaced}<span class="kpi-unit">CR</span></div>
+          <div class="kpi-sub">${stats.unplaced === 0 ? 'All credits scheduled' : 'Remaining to place'}</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-label">Graduation</div>
+          <div class="kpi-value" style="font-size:18px;">${term(S.n)}</div>
+          <div class="kpi-sub">${S.n}-sem track · ${S.cap} CR cap</div>
+        </div>
+      `;
+
+      // Semester Load Chart (cap line anchored directly to each .rail-bar-track)
+      const maxScale = Math.max(S.cap + 3, 24);
+      const capPct = Math.min(100, (S.cap / maxScale) * 100);
+
+      let railHtml = '';
+
+      if (S.b > S.n) {
+        railHtml = `
+          <div style="width:100%;padding:22px 14px;text-align:center;color:var(--mute);font-size:12.5px;background:var(--surface-elevated);border-radius:var(--r-md);">
+            <span class="status-dot green" style="margin-right:6px;vertical-align:middle;"></span>
+            All ${S.n} semesters on this track are completed. View them in History or switch to a longer track.
+          </div>
+        `;
+      }
+
+      for (let s = S.b; s <= S.n; s++) {
+        const list = coursesInSem(s);
+        const load = list.reduce((a, c) => a + c.cr, 0);
+        const coreCount = list.filter(isCore).length;
+        const hasPrereqErr = list.some(c =>
+          s < (c.min || 1) || (S.bl[c.id] || []).includes(s) || c.pre.some(p => !have(p, s))
+        );
+        const isOver = load > S.cap;
+        const flagHtml = (isOver || hasPrereqErr)
+          ? `<span class="rail-flag err" title="${isOver ? 'Over credit cap' : 'Prerequisite conflict'}"></span>`
+          : (coreCount >= 4 ? `<span class="rail-flag warn" title="${coreCount} core courses"></span>` : '');
+
+        const cats = { F: 0, D: 0, P: 0, U: 0, E: 0 };
+        list.forEach(c => { if (cats[c.cat] !== undefined) cats[c.cat] += c.cr; });
+
+        const segs = Object.entries(cats)
+          .filter(([, cr]) => cr > 0)
+          .map(([cat, cr]) => {
+            const h = Math.min(100, (cr / maxScale) * 100);
+            return `<div class="rail-seg" style="height:${h.toFixed(1)}%;background:var(--cat-${cat});" title="${CAT_NAMES[cat]}: ${cr} CR"></div>`;
+          }).join('');
+
+        const capLineHtml = `
+          <div class="cap-line" style="bottom:${capPct.toFixed(2)}%;">
+            ${s === S.n ? `<span class="cap-line-label">${S.cap} CR cap</span>` : ''}
+          </div>
+        `;
+
+        railHtml += `
+          <div class="rail-col ${S.sel === s ? 'selected' : ''}" data-action="select-sem" data-sem="${s}" role="button" tabindex="0" aria-label="Semester ${s}, ${load} credits">
+            <div class="rail-top-row">
+              <span class="rail-cr ${isOver ? 'over' : ''}">${load}</span>${flagHtml}
+            </div>
+            <div class="rail-bar-track">${segs}${capLineHtml}</div>
+            <div class="rail-sem">Sem ${s}</div>
+            <div class="rail-term">${shortTerm(s)}</div>
+          </div>
+        `;
+
+        // Inline marker between even & odd semesters for summer / training
+        if (s % 2 === 0 && s < S.n) {
+          const slot = s + 0.5;
+          const sst = summerStats(slot);
+          const hasT1 = slot === 4.5 && S.st['MEES281'] !== 'd';
+          const hasT2 = slot === 6.5 && S.st['MEES381'] !== 'd';
+          const labelParts = [];
+          if (hasT1) labelParts.push('T1');
+          if (hasT2) labelParts.push('T2');
+          if (sst.placed.length) labelParts.push(`+${sst.placed.reduce((a, c) => a + c.cr, 0)} CR`);
+          if (labelParts.length) {
+            const overSum = sst.count > 2 || sst.cr > 6;
+            const cls = overSum ? 'over' : (sst.placed.length ? 'has-courses' : '');
+            railHtml += `
+              <div class="rail-summer-marker" data-action="go-summer" title="${term(slot)}: ${sst.count} course(s), ${sst.cr} CR — click to open Summer tab">
+                <span class="summer-pill ${cls}">${labelParts.join(' · ')}</span>
+                <span class="summer-stem"></span>
+              </div>
+            `;
+          }
+        }
+      }
+      document.getElementById('railChart').innerHTML = railHtml;
+
+      // Ultra-compact Status / Conflicts Bar
+      const drawer = document.getElementById('issuesDrawer');
+      drawer.classList.toggle('has-issues', issues.length > 0);
+      if (issues.length === 0) {
+        drawer.innerHTML = `
+          <div class="issues-bar-static">
+            <span style="display:inline-flex;align-items:center;gap:8px;color:var(--body);">
+              <span class="status-dot green"></span>
+              All rules met — no prerequisite, credit cap, or training conflicts
+            </span>
+            <button class="btn btn-quiet btn-sm" style="height:24px;font-size:11.5px;" data-action="go-summer">Summer schedule →</button>
+          </div>
+        `;
+      } else {
+        drawer.innerHTML = `
+          <button class="issues-header" data-action="toggle-issues">
+            <div class="issues-header-left">
+              <span class="status-dot orange"></span>
+              <span>${issues.length} conflict${issues.length > 1 ? 's' : ''} / warning${issues.length > 1 ? 's' : ''} to review</span>
+            </div>
+            <span style="color:var(--mute);font-size:12px;">${UI.issuesOpen ? 'Hide ▲' : 'Show ▼'}</span>
+          </button>
+          ${UI.issuesOpen ? `
+            <div class="issues-list">
+              ${issues.map(iss => `
+                <button class="issue-item" data-action="jump-issue" data-tab="${iss.tab}" data-sem="${iss.sem}" data-filter="${iss.filter || ''}">
+                  <span>${escapeHtml(iss.msg)}</span>
+                  <span style="color:var(--accent);font-size:12px;flex-shrink:0;">Inspect →</span>
+                </button>
+              `).join('')}
+            </div>
+          ` : ''}
+        `;
+      }
+    }
+
+    /* ========================================================================
+       8. RENDERING — TABS
+       ======================================================================== */
+    function renderTabs() {
+      renderTabsBar();
+
+      const main = document.getElementById('mainContent');
+      if (UI.tab === 'plan') main.innerHTML = renderPlanTab();
+      else if (UI.tab === 'all') main.innerHTML = renderAllTab();
+      else if (UI.tab === 'history') main.innerHTML = renderHistoryTab();
+      else if (UI.tab === 'backup') main.innerHTML = renderBackupTab();
+    }
+
+    /* --- PLAN TAB --- */
+    function renderPlanTab() {
+      const currCourses = COURSES.filter(c => S.st[c.id] === 'c');
+      const currCr = currCourses.reduce((a, c) => a + c.cr, 0);
+
+      const allDone = S.b > S.n && currCourses.length === 0;
+
+      // Compact Full-Width Horizontal In-Progress Strip
+      const inProgressHtml = currCourses.length ? `
+        <div class="inprog-strip">
+          <div class="inprog-left">
+            <div class="inprog-heading">
+              <span class="status-dot blue"></span>
+              <span>In Progress — Semester ${S.b - 1}</span>
+              <span style="font-weight:400;color:var(--mute);font-size:12px;">${term(S.b - 1)} · <span class="tabular">${currCr} CR</span> · ${currCourses.length} courses</span>
+            </div>
+            <div class="inprog-chips">
+              ${currCourses.map(c => `
+                <button class="course-chip" data-action="open-course" data-id="${c.id}" title="${escapeHtml(c.id + ' · ' + cname(c) + ' (' + c.cr + ' CR)')}">
+                  <span class="course-chip-dot" style="background:var(--cat-${c.cat})"></span>
+                  <span>${escapeHtml(c.id)}</span>
+                  <span class="course-chip-cr">${c.cr}</span>
+                </button>
+              `).join('')}
+            </div>
+          </div>
+          <button class="btn btn-primary btn-sm" data-action="open-finish-modal">Finished this semester</button>
+        </div>
+      ` : allDone ? `
+        <div class="inprog-strip">
+          <div class="inprog-heading">
+            <span class="status-dot green"></span>
+            <span>All Semesters Completed</span>
+            <span style="font-weight:400;color:var(--mute);font-size:12px;">${S.n}-semester track finished · review History or switch track</span>
+          </div>
+          <button class="btn btn-secondary btn-sm" data-tab="history" data-action="open-history-tab">View History</button>
+        </div>
+      ` : `
+        <div class="inprog-strip">
+          <div class="inprog-heading">
+            <span>No Semester In Progress</span>
+            <span style="font-weight:400;color:var(--mute);font-size:12px;">Ready to begin Semester ${S.b} (${term(S.b)})</span>
+          </div>
+          <button class="btn btn-primary btn-sm" data-action="start-next-sem">Start Semester ${S.b}</button>
+        </div>
+      `;
+
+      if (allDone) {
+        return `
+          ${inProgressHtml}
+          <div class="card" style="text-align:center;padding:42px 24px;">
+            <div class="card-title-serif" style="margin-bottom:8px;">Graduation Track Complete</div>
+            <p style="color:var(--mute);max-width:440px;margin:0 auto;">You have finished all ${S.n} semesters on this track. Check the History tab for archived courses and grades, or switch to a longer track in the top bar.</p>
+          </div>
+        `;
+      }
+
+      // Active Semester Editor (Left Column)
+      const s = S.sel;
+      const semCourses = sortByCriticality(coursesInSem(s));
+      const load = semCourses.reduce((a, c) => a + c.cr, 0);
+      const coreCount = semCourses.filter(isCore).length;
+      const meterPct = Math.min(100, (load / S.cap) * 100);
+      const meterClass = load > S.cap ? 'over-cap' : (load === S.cap ? 'at-cap' : '');
+
+      let trainingBanner = '';
+      if (s === 4 && S.st['MEES281'] !== 'd') {
+        const t1 = getTraining1Status();
+        trainingBanner = `
+          <div class="banner ${t1.met ? 'ok' : 'warn'}">
+            <span class="status-dot ${t1.met ? 'green' : 'orange'}" style="margin-top:5px;"></span>
+            <div>
+              <strong>Industrial Training 1 (Summer after Sem 4):</strong>
+              ${t1.met
+                ? `Eligible — <span class="tabular">${t1.cr}/60 CR</span>, GENS004, and GENS005 are all covered by end of Sem 4.`
+                : `Missing ${t1.missing.join(' · ')}. Schedule by Sem 4 or earlier to qualify.`
+              }
+            </div>
+          </div>
+        `;
+      } else if (s === 6 && S.st['MEES381'] !== 'd') {
+        trainingBanner = `
+          <div class="banner">
+            <span class="status-dot blue" style="margin-top:5px;"></span>
+            <div>
+              <strong>Industrial Training 2 (Summer after Sem 6):</strong>
+              2 CR fixed summer training (MEES381). Builds on Training 1.
+            </div>
+          </div>
+        `;
+      }
+
+      const totalLockedCount = Object.keys(S.lk).filter(id => S.lk[id] && S.pl[id] !== undefined && Number.isInteger(S.pl[id])).length;
+
+      const activeSemHtml = `
+        <div class="card">
+          <div class="card-header">
+            <div>
+              <div class="card-title-serif">Semester ${s}</div>
+              <div class="card-meta">
+                <span>${term(s)}</span>
+                <span class="badge-pill tabular ${load > S.cap ? 'red' : (load === S.cap ? 'orange' : 'neutral')}">${load} / ${S.cap} CR</span>
+                <span class="badge-pill neutral">${coreCount} core</span>
+                ${totalLockedCount > 0 ? `<span class="badge-pill blue tabular">${totalLockedCount} locked</span>` : ''}
+              </div>
+            </div>
+            <div style="display:flex;gap:6px;flex-wrap:wrap;">
+              ${totalLockedCount > 0 ? `<button class="btn btn-quiet btn-sm" data-action="unlock-all" title="Release all course locks so Auto-plan can move them">Unlock all (${totalLockedCount})</button>` : ''}
+              <button class="btn btn-secondary btn-sm ${UI.copiedSem === s ? 'btn-copied' : ''}" data-action="copy-sem" data-sem="${s}">
+                ${UI.copiedSem === s ? 'Copied ✓' : 'Copy this semester'}
+              </button>
+              <button class="btn btn-danger-outline btn-sm" data-action="open-clear-sem" data-sem="${s}" ${semCourses.length ? '' : 'disabled'}>Clear semester</button>
+            </div>
+          </div>
+
+          <div class="sem-meter-wrap" title="Credit load: ${load} of ${S.cap} CR">
+            <div class="sem-meter-fill ${meterClass}" style="width:${meterPct.toFixed(1)}%;"></div>
+          </div>
+
+          ${trainingBanner}
+
+          ${semCourses.length ? `
+            <div class="course-list">
+              ${semCourses.map(c => {
+                const missing = c.pre.filter(p => !have(p, s));
+                const badMin = s < (c.min || 1);
+                const blocked = (S.bl[c.id] || []).includes(s);
+                const hasErr = missing.length || badMin || blocked;
+                const unlockCount = (DEPENDENTS[c.id] || []).length;
+                const locked = Boolean(S.lk[c.id]);
+                return `
+                  <div class="course-row ${hasErr ? 'has-error' : ''} ${locked ? 'is-locked' : ''}">
+                    <div class="course-main" data-action="open-course" data-id="${c.id}">
+                      <span class="cat-chip ${c.cat}" title="${CAT_NAMES[c.cat]}">${c.cat}</span>
+                      <div class="course-info">
+                        <div class="course-name">${escapeHtml(cname(c))}</div>
+                        <div class="course-sub">
+                          <span class="tabular">${c.id}</span>
+                          <span class="tabular">${c.cr} CR</span>
+                          ${isCore(c) ? `<span class="core-tag">Core</span>` : ''}
+                          ${locked ? `<span class="lock-badge" title="Locked: Auto-plan will keep this course in Semester ${s}">Locked</span>` : ''}
+                          ${unlockCount > 0 ? `<span class="unlock-clue">Unlocks ${unlockCount}</span>` : ''}
+                          ${missing.length ? `<span style="color:var(--err);">Missing: ${missing.join(', ')}</span>` : ''}
+                          ${badMin ? `<span style="color:var(--err);">Min Sem ${c.min}</span>` : ''}
+                          ${blocked ? `<span style="color:var(--err);">Blocked</span>` : ''}
+                        </div>
+                      </div>
+                    </div>
+                    <div class="course-actions">
+                      <button class="icon-btn lock-btn ${locked ? 'active' : ''}" title="${locked ? `Locked in Sem ${s} — Auto-plan will keep it here. Click to unlock.` : `Lock in Sem ${s} so Auto-plan keeps it here`}" aria-label="${locked ? `Unlock ${c.id}` : `Lock ${c.id} in Sem ${s}`}" aria-pressed="${locked}" data-action="toggle-lock" data-id="${c.id}">${locked ? '🔒' : '🔓'}</button>
+                      <button class="icon-btn" title="${s <= S.b ? 'Earliest editable semester' : `Move to Sem ${s - 1}`}" aria-label="Move ${c.id} to Sem ${s - 1}" data-action="shift-course" data-id="${c.id}" data-dir="-1" ${s <= S.b ? 'disabled' : ''}>‹</button>
+                      <button class="icon-btn" title="${s >= S.n ? 'Final semester' : `Move to Sem ${s + 1}`}" aria-label="Move ${c.id} to Sem ${s + 1}" data-action="shift-course" data-id="${c.id}" data-dir="1" ${s >= S.n ? 'disabled' : ''}>›</button>
+                      <button class="icon-btn danger" title="Remove from Sem ${s} and block Auto-plan from placing it here again (re-add manually to unblock)" aria-label="Remove ${c.id} from Sem ${s} and block Auto-plan from placing it here" data-action="remove-from-sem" data-id="${c.id}" data-sem="${s}">×</button>
+                    </div>
+                  </div>
+                `;
+              }).join('')}
+            </div>
+          ` : `
+            <div style="padding:28px 16px;text-align:center;color:var(--mute);background:var(--surface-elevated);border-radius:var(--r-md);">
+              No courses planned in Semester ${s}. Add from suggestions on the right or run Auto-plan.
+            </div>
+          `}
+        </div>
+      `;
+
+      // Suggestions ("Other courses you could register in Semester X") — Right Column
+      const allEligible = COURSES.filter(c => {
+        if (c.cat === 'T' || S.st[c.id] === 'd' || S.st[c.id] === 'c') return false;
+        const curPl = S.pl[c.id];
+        if (curPl !== undefined && curPl <= s) return false;
+        return ok(c, s);
+      }).map(c => {
+        let score = getDepth(c.id) * 3 + (DEPENDENTS[c.id] || []).length * 2 + c.k * 2;
+        if (coreCount >= 3) {
+          score += isCore(c) ? -6 : 3;
+        }
+        return { c, score };
+      }).sort((a, b) => b.score - a.score);
+
+      const eligible = allEligible.filter(({ c }) => {
+        if (UI.sugFilter === 'core') return isCore(c);
+        if (UI.sugFilter === 'light') return c.id.startsWith('GENS') || c.id.startsWith('MTHS') || c.cr <= 2;
+        if (UI.sugFilter === 'unplaced') return S.pl[c.id] === undefined;
+        return true;
+      });
+
+      // Only collapse behind "Show all" when more than 8 items exist
+      const needToggle = eligible.length > 8;
+      const shownSugs = (UI.showAllSuggestions || !needToggle) ? eligible : eligible.slice(0, 6);
+
+      const sugFilters = [
+        { id: 'all', label: 'All' },
+        { id: 'core', label: 'Core' },
+        { id: 'light', label: 'Light / GENS' },
+        { id: 'unplaced', label: 'Not placed' }
+      ];
+
+      const suggestionsHtml = `
+        <div class="card">
+          <div class="card-header sticky-sub">
+            <div>
+              <div class="card-title">Other courses for Semester ${s}</div>
+              <div class="card-meta">${eligible.length} eligible</div>
+            </div>
+            <span class="badge-pill tabular ${load > S.cap ? 'red' : (load === S.cap ? 'orange' : 'neutral')}">${load} / ${S.cap} CR</span>
+          </div>
+
+          <div class="mini-filter-row">
+            ${sugFilters.map(f => `
+              <button class="mini-chip ${UI.sugFilter === f.id ? 'active' : ''}" data-action="set-sug-filter" data-val="${f.id}">${f.label}</button>
+            `).join('')}
+          </div>
+
+          ${shownSugs.length ? `
+            <div class="course-list sug-scroll-list">
+              ${shownSugs.map(({ c }) => {
+                const fromSem = S.pl[c.id];
+                const fits = load + c.cr <= S.cap;
+                const reason = courseReason(c);
+                return `
+                  <div class="course-row">
+                    <div class="course-main" data-action="open-course" data-id="${c.id}">
+                      <span class="cat-chip ${c.cat}" title="${CAT_NAMES[c.cat]}">${c.cat}</span>
+                      <div class="course-info">
+                        <div class="course-name">${escapeHtml(cname(c))}</div>
+                        <div class="course-sub">
+                          <span class="tabular">${c.id}</span>
+                          <span class="tabular">${c.cr} CR</span>
+                          ${fromSem !== undefined
+                            ? `<span class="badge-pill from-sem" style="padding:1px 6px;font-size:10.5px;">From ${fromSem % 1 ? shortTerm(fromSem) : 'Sem ' + fromSem}</span>`
+                            : `<span style="color:var(--warn);font-size:11px;">Not placed</span>`
+                          }
+                        </div>
+                        ${reason ? `<div class="course-reason" title="${escapeHtml(reason)}">${escapeHtml(reason)}</div>` : ''}
+                      </div>
+                    </div>
+                    <button class="btn ${fits ? 'btn-accent-soft' : 'btn-secondary'} btn-sm" data-action="switch-course" data-id="${c.id}" data-sem="${s}">
+                      ${fits ? `Add (+${c.cr})` : 'Swap…'}
+                    </button>
+                  </div>
+                `;
+              }).join('')}
+            </div>
+            ${needToggle ? `
+              <div style="margin-top:8px;text-align:center;">
+                <button class="btn btn-quiet btn-sm" data-action="toggle-sugs">
+                  ${UI.showAllSuggestions ? 'Show fewer' : `Show all (${eligible.length})`}
+                </button>
+              </div>
+            ` : ''}
+          ` : `
+            <div style="color:var(--mute);font-size:12.5px;padding:10px 0;">No eligible courses match this filter for Semester ${s}.</div>
+          `}
+        </div>
+      `;
+
+      // Collapsible Not Placed List (directly beneath suggestions in right column)
+      const notPlaced = COURSES.filter(c => c.cat !== 'T' && !S.st[c.id] && S.pl[c.id] === undefined);
+      const npCr = notPlaced.reduce((a, c) => a + c.cr, 0);
+      const notPlacedHtml = notPlaced.length === 0 ? `
+        <div class="card" style="padding:12px 16px;">
+          <div style="display:flex;align-items:center;justify-content:space-between;color:var(--mute);font-size:12.5px;">
+            <span style="display:inline-flex;align-items:center;gap:7px;">
+              <span class="status-dot green"></span>
+              All courses placed
+            </span>
+            <span class="tabular" style="font-size:11.5px;">0 CR remaining</span>
+          </div>
+        </div>
+      ` : `
+        <div class="card">
+          <button style="width:100%;display:flex;align-items:center;justify-content:space-between;text-align:left;" data-action="toggle-not-placed">
+            <div>
+              <div class="card-title">Not Placed</div>
+              <div class="card-meta">${notPlaced.length} course${notPlaced.length > 1 ? 's' : ''} · <span class="tabular">${npCr} CR</span></div>
+            </div>
+            <span style="color:var(--mute);font-size:12px;">${UI.notPlacedOpen ? 'Hide ▲' : 'Show ▼'}</span>
+          </button>
+          ${UI.notPlacedOpen ? `
+            <div class="course-list" style="margin-top:12px;">
+              ${notPlaced.map(c => `
+                <div class="course-row">
+                  <div class="course-main" data-action="open-course" data-id="${c.id}">
+                    <span class="cat-chip ${c.cat}">${c.cat}</span>
+                    <div class="course-info">
+                      <div class="course-name">${escapeHtml(cname(c))}</div>
+                      <div class="course-sub">
+                        <span class="tabular">${c.id}</span>
+                        <span class="tabular">${c.cr} CR</span>
+                        ${c.pre.length ? `<span>Pre: ${c.pre.join(', ')}</span>` : ''}
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              `).join('')}
+            </div>
+          ` : ''}
+        </div>
+      `;
+
+      return `
+        ${inProgressHtml}
+        <div class="plan-grid">
+          <div style="min-width:0;">
+            ${activeSemHtml}
+          </div>
+          <div class="plan-col-right">
+            ${suggestionsHtml}
+            ${notPlacedHtml}
+          </div>
+        </div>
+      `;
+    }
+
+    /* --- ALL COURSES & SUMMER TAB --- */
+    function renderAllTab() {
+      const filters = [
+        { id: 'all', label: 'All' },
+        { id: 'done', label: 'Done' },
+        { id: 'now', label: 'Now' },
+        { id: 'planned', label: 'Planned' },
+        { id: 'unplaced', label: 'Not placed' },
+        { id: 'summer', label: 'Summer' }
+      ];
+
+      const headerHtml = `
+        <div style="max-width:480px;">
+          <input type="text" class="text-input" id="courseSearchInput" placeholder="Search by course code or name..." value="${escapeHtml(UI.search)}" />
+        </div>
+        <div class="filter-row">
+          ${filters.map(f => `
+            <button class="chip-btn ${UI.filter === f.id ? 'active' : ''}" data-action="set-filter" data-val="${f.id}">${f.label}</button>
+          `).join('')}
+        </div>
+      `;
+
+      if (UI.filter === 'summer') {
+        const slots = getSummerSlots();
+        const eligibleSummerCourses = COURSES.filter(c =>
+          isSummerEligibleCourse(c) &&
+          !S.st[c.id] &&
+          S.pl[c.id] === undefined
+        );
+
+        return `
+          ${headerHtml}
+          <div class="summer-grid">
+            ${slots.map(slot => {
+              const st = summerStats(slot);
+              const over = st.count > 2 || st.cr > 6;
+              return `
+                <div class="card">
+                  <div class="card-header">
+                    <div>
+                      <div class="card-title">${term(slot)}</div>
+                      <div class="card-meta">After Semester ${Math.floor(slot)}</div>
+                    </div>
+                    <span class="badge-pill mono ${over ? 'red' : ''}">${st.count}/2 · ${st.cr}/6 CR</span>
+                  </div>
+
+                  <div class="course-list">
+                    ${st.fixed.map(c => `
+                      <div class="course-row">
+                        <div class="course-main" data-action="open-course" data-id="${c.id}">
+                          <span class="cat-chip T">T</span>
+                          <div class="course-info">
+                            <div class="course-name">${escapeHtml(cname(c))}</div>
+                            <div class="course-sub"><span class="mono">${c.id}</span><span class="mono">${c.cr} CR</span><span>Fixed Training</span></div>
+                          </div>
+                        </div>
+                      </div>
+                    `).join('')}
+                    ${st.placed.map(c => `
+                      <div class="course-row">
+                        <div class="course-main" data-action="open-course" data-id="${c.id}">
+                          <span class="cat-chip ${c.cat}">${c.cat}</span>
+                          <div class="course-info">
+                            <div class="course-name">${escapeHtml(cname(c))}</div>
+                            <div class="course-sub"><span class="mono">${c.id}</span><span class="mono">${c.cr} CR</span></div>
+                          </div>
+                        </div>
+                        <button class="icon-btn danger" title="Remove from summer" data-action="remove-summer" data-id="${c.id}">✕</button>
+                      </div>
+                    `).join('')}
+                    ${!st.fixed.length && !st.placed.length ? `<div style="color:var(--mute);font-size:12.5px;padding:8px 0;">No courses scheduled.</div>` : ''}
+                  </div>
+                </div>
+              `;
+            }).join('')}
+          </div>
+
+          <div class="card" style="margin-top:18px;">
+            <div class="card-header">
+              <div>
+                <div class="card-title">Eligible Unplaced Summer Courses (GENS / MTHS)</div>
+                <div class="card-meta">Max 2 courses and 6 CR per summer (including fixed Training).</div>
+              </div>
+            </div>
+            <div class="course-list">
+              ${eligibleSummerCourses.length ? eligibleSummerCourses.map(c => `
+                <div class="course-row">
+                  <div class="course-main" data-action="open-course" data-id="${c.id}">
+                    <span class="cat-chip ${c.cat}">${c.cat}</span>
+                    <div class="course-info">
+                      <div class="course-name">${escapeHtml(cname(c))}</div>
+                      <div class="course-sub"><span class="mono">${c.id}</span><span class="mono">${c.cr} CR</span></div>
+                    </div>
+                  </div>
+                  <div style="display:flex;gap:4px;flex-wrap:wrap;justify-content:flex-end;flex-shrink:0;">
+                    ${slots.map(slot => {
+                      const st = summerStats(slot);
+                      const canAdd = st.count < 2 && st.cr + c.cr <= 6 && ok2(c, slot);
+                      return `<button class="btn btn-outline btn-sm" data-action="add-summer" data-id="${c.id}" data-slot="${slot}" ${canAdd ? '' : 'disabled'}>+ ${term(slot).replace('Summer ', 'Sum ')}</button>`;
+                    }).join('')}
+                  </div>
+                </div>
+              `).join('') : `<div style="color:var(--mute);font-size:13px;">No unplaced GENS/MTHS courses remaining.</div>`}
+            </div>
+          </div>
+        `;
+      }
+
+      // Filtered Course List
+      const q = UI.search.trim().toLowerCase();
+      const filtered = COURSES.filter(c => {
+        if (q) {
+          const matchId = c.id.toLowerCase().includes(q);
+          const matchName = c.name.toLowerCase().includes(q);
+          const matchCustom = (S.nm[c.id] || '').toLowerCase().includes(q);
+          if (!matchId && !matchName && !matchCustom) return false;
+        }
+        if (UI.filter === 'done') return S.st[c.id] === 'd';
+        if (UI.filter === 'now') return S.st[c.id] === 'c';
+        if (UI.filter === 'planned') return S.pl[c.id] !== undefined;
+        if (UI.filter === 'unplaced') return c.cat !== 'T' && !S.st[c.id] && S.pl[c.id] === undefined;
+        return true;
+      });
+
+      return `
+        ${headerHtml}
+        <div class="card">
+          <div class="course-list">
+            ${filtered.length ? filtered.map(c => {
+              let statusBadge = `<span class="badge-pill">Not placed</span>`;
+              if (S.st[c.id] === 'd') statusBadge = `<span class="badge-pill green">Done</span>`;
+              else if (S.st[c.id] === 'c') statusBadge = `<span class="badge-pill blue">In Progress</span>`;
+              else if (c.cat === 'T') statusBadge = `<span class="badge-pill">Fixed Summer</span>`;
+              else if (S.pl[c.id] !== undefined) {
+                const v = S.pl[c.id];
+                statusBadge = `<span class="badge-pill">${v % 1 ? term(v) : 'Sem ' + v}</span>`;
+              }
+              return `
+                <div class="course-row">
+                  <div class="course-main" data-action="open-course" data-id="${c.id}">
+                    <span class="cat-chip ${c.cat}">${c.cat}</span>
+                    <div class="course-info">
+                      <div class="course-name">${escapeHtml(cname(c))}</div>
+                      <div class="course-sub">
+                        <span class="mono">${c.id}</span>
+                        <span class="mono">${c.cr} CR</span>
+                        <span>${CAT_NAMES[c.cat]}</span>
+                        ${S.nt[c.id] ? `<span style="color:var(--accent);">Has note</span>` : ''}
+                      </div>
+                    </div>
+                  </div>
+                  ${statusBadge}
+                </div>
+              `;
+            }).join('') : `<div style="color:var(--mute);padding:20px;text-align:center;">No courses match your filter.</div>`}
+          </div>
+        </div>
+      `;
+    }
+
+    /* --- HISTORY TAB --- */
+    function renderHistoryTab() {
+      // Actual GPA across all non-excluded graded courses in S.hs
+      const allHistCourses = S.hs.flatMap(h => h.cs || []);
+      const cumActual = computeGPA(allHistCourses);
+
+      // Sort newest-first by h.n while preserving original index in S.hs
+      const sortedEntries = S.hs
+        .map((h, idx) => ({ h, idx, stats: computeGPA(h.cs || []) }))
+        .sort((a, b) => b.h.n - a.h.n);
+
+      // Last Term GPA: highest-n term with at least one non-excluded graded course
+      const lastGraded = sortedEntries.find(e => e.stats.cr > 0);
+
+      // Current in-progress semester predictions from S.pg
+      const currCourses = COURSES.filter(c => S.st[c.id] === 'c');
+      const predCourses = currCourses.map(c => ({
+        cr: c.cr,
+        g: S.pg[c.id] || '',
+        ex: false
+      }));
+      const expTerm = computeGPA(predCourses);
+      const hasAnyPred = Object.keys(S.pg).some(id => S.st[id] === 'c' && normGrade(S.pg[id]));
+
+      // Expected Cumulative GPA: exact combined QP / CR
+      const expCumCR = cumActual.cr + expTerm.cr;
+      const expCumQP = cumActual.qp + expTerm.qp;
+      const expCumGPA = expCumCR > 0 ? expCumQP / expCumCR : null;
+
+      const summaryHtml = `
+        <div class="gpa-grid">
+          <div class="kpi-card">
+            <div class="kpi-label">Cumulative GPA (Actual)</div>
+            <div class="kpi-value ${cumActual.gpa === null ? 'kpi-muted' : ''}">${cumActual.gpa !== null ? cumActual.gpa.toFixed(3) : 'Reset'}</div>
+            <div class="kpi-sub">${cumActual.cr > 0
+              ? `${cumActual.cr} graded CR${cumActual.excludedCr > 0 ? ` · ${cumActual.excludedCr} excl.` : ''}`
+              : `0 graded CR${cumActual.excludedCr > 0 ? ` · ${cumActual.excludedCr} CR excluded (SIS default: 2 / -1)` : ''}`
+            }</div>
+          </div>
+          <div class="kpi-card">
+            <div class="kpi-label">Last Term GPA (Actual)</div>
+            <div class="kpi-value ${!lastGraded ? 'kpi-muted' : ''}">${lastGraded ? lastGraded.stats.gpa.toFixed(3) : 'Reset'}</div>
+            <div class="kpi-sub">${lastGraded
+              ? `${escapeHtml(lastGraded.h.t)} · ${lastGraded.stats.cr} CR`
+              : 'No included graded terms yet'
+            }</div>
+          </div>
+          <div class="kpi-card">
+            <div class="kpi-label">Expected Term GPA</div>
+            <div class="kpi-value ${expTerm.gpa === null ? 'kpi-muted' : ''}">${expTerm.gpa !== null ? expTerm.gpa.toFixed(3) : '—'}</div>
+            <div class="kpi-sub">${currCourses.length
+              ? `${expTerm.count}/${currCourses.length} predicted · ${expTerm.cr} CR`
+              : 'No semester in progress'
+            }</div>
+          </div>
+          <div class="kpi-card">
+            <div class="kpi-label">Expected Cumulative GPA</div>
+            <div class="kpi-value ${expCumGPA === null ? 'kpi-muted' : ''}">${expCumGPA !== null ? expCumGPA.toFixed(3) : 'Reset'}</div>
+            <div class="kpi-sub">${expCumCR > 0
+              ? `${expCumCR} total graded CR · ${expCumQP.toFixed(2)} QP`
+              : 'No actual or predicted grades'
+            }</div>
+          </div>
+        </div>
+      `;
+
+      const predCardHtml = currCourses.length ? `
+        <div class="card">
+          <div class="card-header">
+            <div>
+              <div class="card-title">In Progress — Semester ${S.b - 1} (${term(S.b - 1)})</div>
+              <div class="card-meta">
+                <span>Predict grades to preview Expected Term &amp; Cumulative GPA</span>
+                ${expTerm.gpa !== null ? `<span class="badge-pill blue tabular">${expTerm.gpa.toFixed(3)} · ${expTerm.qp.toFixed(2)} QP</span>` : ''}
+              </div>
+            </div>
+            <button class="btn btn-quiet btn-sm" data-action="clear-predictions" ${hasAnyPred ? '' : 'disabled'}>Clear predictions</button>
+          </div>
+          <div>
+            ${currCourses.map(c => {
+              const g = S.pg[c.id] || '';
+              const pts = gradePts(g);
+              return `
+                <div class="grade-row">
+                  <div style="min-width:0;flex:1;">
+                    <div style="font-weight:500;color:var(--ink);">${escapeHtml(cname(c))} <span class="mono" style="color:var(--mute);font-size:12px;">${escapeHtml(c.id)}</span></div>
+                    <div class="mono" style="font-size:11.5px;color:var(--mute);">${c.cr} CR${pts !== null ? ` · ${(c.cr * pts).toFixed(2)} QP` : ''}</div>
+                  </div>
+                  <select class="grade-select" data-pred-grade="${c.id}" aria-label="Predicted grade for ${c.id}">
+                    ${gradeSelectOptions(g, true)}
+                  </select>
+                </div>
+              `;
+            }).join('')}
+          </div>
+        </div>
+      ` : '';
+
+      const controlsHtml = `
+        <div style="display:flex;align-items:center;justify-content:space-between;gap:12px;margin:16px 0 12px;flex-wrap:wrap;">
+          <div style="font-size:14px;font-weight:600;color:var(--ink);">Archived Terms <span class="tabular" style="color:var(--mute);font-weight:400;font-size:12.5px;">(${S.hs.length})</span></div>
+          <button class="btn btn-secondary btn-sm" data-action="open-add-term">+ Add term</button>
+        </div>
+      `;
+
+      const termsHtml = sortedEntries.length ? sortedEntries.map(({ h, idx, stats }) => {
+        const confirming = UI.confirmDeleteHistIdx === idx;
+        const courses = h.cs || [];
+        const hasAnyGraded = courses.some(c => gradePts(c.g) !== null);
+        const allExcluded = courses.length > 0 && courses.every(c => c.ex);
+        const gpaLabel = stats.gpa !== null
+          ? stats.gpa.toFixed(3)
+          : (hasAnyGraded && allExcluded ? 'Excluded' : (hasAnyGraded ? 'Reset' : '—'));
+
+        return `
+          <div class="card">
+            <div class="card-header">
+              <div>
+                <div class="card-title">Semester ${h.n} — ${escapeHtml(h.t)}</div>
+                <div class="card-meta">
+                  <span class="badge-pill ${stats.gpa !== null ? 'blue' : 'neutral'} tabular">GPA: ${gpaLabel}</span>
+                  <span class="mono">${stats.cr} incl. CR</span>
+                  ${stats.excludedCr > 0 ? `<span class="mono">${stats.excludedCr} excl. CR</span>` : ''}
+                  <span>${courses.length} course${courses.length === 1 ? '' : 's'}</span>
+                </div>
+              </div>
+              <div style="display:flex;gap:6px;flex-wrap:wrap;">
+                ${courses.length ? `
+                  <button class="btn btn-quiet btn-sm" data-action="toggle-term-exclude" data-idx="${idx}">
+                    ${allExcluded ? 'Include all' : 'Exclude all'}
+                  </button>
+                ` : ''}
+                <button class="btn btn-secondary btn-sm" data-action="open-add-hist-course" data-idx="${idx}">+ Add course</button>
+                <button class="btn btn-danger-outline btn-sm" data-action="delete-history" data-idx="${idx}">
+                  ${confirming ? 'Tap again to delete' : 'Delete entry'}
+                </button>
+              </div>
+            </div>
+            <div>
+              ${courses.length ? courses.map((c, cIdx) => `
+                <div class="grade-row ${c.ex ? 'is-excluded' : ''}">
+                  <div style="min-width:0;flex:1;">
+                    <div class="hist-course-title" style="font-weight:500;color:var(--ink);">${escapeHtml(c.n)} <span class="mono" style="color:var(--mute);font-size:12px;">${escapeHtml(c.id)}</span></div>
+                    <div class="mono" style="font-size:11.5px;color:var(--mute);">${c.cr} CR${c.nt ? ` · ${escapeHtml(c.nt)}` : ''}</div>
+                  </div>
+                  <div class="hist-row-actions">
+                    <select class="grade-select" data-hist-grade="1" data-idx="${idx}" data-cidx="${cIdx}" aria-label="Grade for ${escapeHtml(c.id)}">
+                      ${gradeSelectOptions(c.g, false)}
+                    </select>
+                    <button class="gpa-toggle-pill ${c.ex ? 'excluded' : ''}" data-action="toggle-hist-exclude" data-idx="${idx}" data-cidx="${cIdx}" title="${c.ex ? 'Excluded from GPA — click to include' : 'Included in GPA — click to exclude'}">
+                      ${c.ex ? 'Excluded' : 'In GPA'}
+                    </button>
+                    <button class="icon-btn danger" data-action="remove-hist-course" data-idx="${idx}" data-cidx="${cIdx}" title="Remove course from term" aria-label="Remove ${escapeHtml(c.id)}">×</button>
+                  </div>
+                </div>
+              `).join('') : `<div style="color:var(--mute);font-size:12.5px;padding:8px 0;">No courses in this term yet. Click + Add course above.</div>`}
+            </div>
+          </div>
+        `;
+      }).join('') : `
+        <div class="card" style="text-align:center;padding:36px 24px;">
+          <div class="card-title-serif" style="margin-bottom:8px;">No Archived Semesters</div>
+          <p style="color:var(--mute);max-width:420px;margin:0 auto;">Finish your current semester on the Plan tab or click "+ Add term" to add past grades manually.</p>
+        </div>
+      `;
+
+      return summaryHtml + predCardHtml + controlsHtml + termsHtml;
+    }
+
+    /* --- BACKUP TAB --- */
+    function buildBackupPayload() {
+      return {
+        n: S.n, cap: S.cap, st: S.st, pl: S.pl, nm: S.nm, nt: S.nt,
+        bl: S.bl, lk: S.lk, pg: S.pg, hs: S.hs, hsSeeded: S.hsSeeded, b: S.b
+      };
+    }
+
+    function renderBackupTab() {
+      const jsonStr = JSON.stringify(buildBackupPayload(), null, 2);
+      return `
+        <div class="card">
+          <div class="card-header">
+            <div>
+              <div class="card-title">Export Plan</div>
+              <div class="card-meta">Copy a human-readable summary or raw JSON backup.</div>
+            </div>
+            <button class="btn btn-primary btn-sm" data-action="copy-plain-plan">Copy plan as plain text</button>
+          </div>
+
+          <div class="code-window">
+            <div class="code-window-bar">
+              <div class="traffic-lights">
+                <span class="tl-dot red"></span>
+                <span class="tl-dot yellow"></span>
+                <span class="tl-dot green"></span>
+                <span class="mono" style="font-size:11px;color:#a1a4a5;margin-left:8px;">mechatronics-plan.json</span>
+              </div>
+              <button class="btn btn-ghost btn-sm" style="background:#101012;color:#fcfdff;border-color:rgba(255,255,255,0.14);" data-action="copy-json">Copy JSON</button>
+            </div>
+            <pre class="code-window-pre">${escapeHtml(jsonStr)}</pre>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-header">
+            <div>
+              <div class="card-title">Restore JSON Backup</div>
+              <div class="card-meta">Paste a previously exported JSON object below to restore your state.</div>
+            </div>
+          </div>
+          <textarea class="text-area mono" id="restoreJsonInput" placeholder='{"n":9,"cap":19,...}'></textarea>
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-top:14px;flex-wrap:wrap;gap:10px;">
+            <button class="btn btn-ghost" data-action="restore-json">Restore JSON</button>
+            <button class="btn btn-danger-outline" data-action="open-reset-modal">Reset future plan to default</button>
+          </div>
+        </div>
+      `;
+    }
+
+    /* ========================================================================
+       9. MODALS / SHEETS
+       ======================================================================== */
+    function openModal(html) {
+      document.getElementById('modalPanel').innerHTML = html;
+      document.getElementById('modalBackdrop').classList.remove('hidden');
+    }
+
+    function closeModal() {
+      document.getElementById('modalBackdrop').classList.add('hidden');
+      document.getElementById('modalPanel').innerHTML = '';
+    }
+
+    /* --- Course Detail Sheet --- */
+    function openCourseModal(id) {
+      const c = COURSE_MAP[id];
+      if (!c) return;
+      const curPl = S.pl[id];
+      const curSt = S.st[id];
+      const unlocked = DEPENDENTS[id] || [];
+      const blockedList = S.bl[id] || [];
+
+      const prereqHtml = c.pre.length ? c.pre.map(p => {
+        const refSem = curPl || S.sel;
+        const met = have(p, refSem);
+        return `<span class="badge-pill ${met ? 'green' : 'red'} mono">${p} ${met ? '✓' : '✕'}</span>`;
+      }).join(' ') : `<span style="color:var(--mute);font-size:13px;">None</span>`;
+
+      const unlockedHtml = unlocked.length ? unlocked.map(u => `
+        <button class="badge-pill mono" data-action="open-course" data-id="${u}">${u}</button>
+      `).join(' ') : `<span style="color:var(--mute);font-size:13px;">None</span>`;
+
+      // Semester picker grid
+      let pickerHtml = '';
+      if (c.cat !== 'T') {
+        pickerHtml += `<button class="sem-pick-btn ${!curSt && curPl === undefined ? 'active' : ''}" data-action="move-course" data-id="${id}" data-target="none">Not Placed</button>`;
+        for (let s = S.b; s <= S.n; s++) {
+          const active = curPl === s;
+          const wouldOver = !active && (semLoad(s) + c.cr > S.cap);
+          const eligible = ok(c, s);
+          pickerHtml += `
+            <button class="sem-pick-btn ${active ? 'active' : (!eligible ? 'err' : (wouldOver ? 'warn' : ''))}" data-action="move-course" data-id="${id}" data-target="sem:${s}">
+              <div>Sem ${s}</div>
+              <div class="mono" style="font-size:10px;opacity:0.75;">${semLoad(s)}/${S.cap} CR</div>
+            </button>
+          `;
+        }
+        pickerHtml += `<button class="sem-pick-btn ${curSt === 'c' ? 'active' : ''}" data-action="move-course" data-id="${id}" data-target="curr">In Progress</button>`;
+        pickerHtml += `<button class="sem-pick-btn ${curSt === 'd' ? 'active' : ''}" data-action="move-course" data-id="${id}" data-target="done">Done</button>`;
+      }
+
+      openModal(`
+        <div class="modal-header">
+          <div>
+            <div style="display:flex;align-items:center;gap:8px;margin-bottom:6px;">
+              <span class="cat-chip ${c.cat}">${c.cat}</span>
+              <span class="mono" style="color:var(--mute);font-size:12px;">${c.id} · ${c.cr} CR · ${CAT_NAMES[c.cat]}</span>
+            </div>
+            <div class="card-title-serif" id="modalCourseTitle">${escapeHtml(cname(c))}</div>
+          </div>
+          <button class="icon-btn" data-action="close-modal">✕</button>
+        </div>
+
+        <p style="color:var(--body);font-size:13.5px;">${escapeHtml(c.desc)}</p>
+        ${c.why ? `<p style="color:var(--mute);font-size:13px;margin-top:6px;"><strong style="color:var(--ink);font-weight:500;">Why take it:</strong> ${escapeHtml(c.why)}</p>` : ''}
+
+        <div class="modal-section">
+          <span class="modal-label">Prerequisites ${c.min > 1 ? `(Min Sem ${c.min})` : ''}</span>
+          <div style="display:flex;gap:6px;flex-wrap:wrap;">${prereqHtml}</div>
+        </div>
+
+        <div class="modal-section">
+          <span class="modal-label">Unlocks</span>
+          <div style="display:flex;gap:6px;flex-wrap:wrap;">${unlockedHtml}</div>
+        </div>
+
+        ${c.cat !== 'T' ? `
+          <div class="modal-section">
+            <span class="modal-label">Placement</span>
+            <div class="sem-picker-grid">${pickerHtml}</div>
+          </div>
+        ` : ''}
+
+        ${canRename(c) ? `
+          <div class="modal-section">
+            <label class="modal-label" for="renameCourseInput">Custom Course Name</label>
+            <input type="text" class="text-input" id="renameCourseInput" data-id="${id}" value="${escapeHtml(S.nm[id] || '')}" placeholder="${escapeHtml(c.name)}" />
+          </div>
+        ` : ''}
+
+        ${(curPl !== undefined && curPl % 1 === 0) || blockedList.length ? `
+          <div class="modal-section" style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px;">
+            <div style="display:flex;gap:6px;flex-wrap:wrap;">
+              ${curPl !== undefined && curPl % 1 === 0 ? `
+                <button class="btn ${S.lk[id] ? 'btn-accent-soft' : 'btn-secondary'} btn-sm" data-action="toggle-lock" data-id="${id}" data-in-modal="1">
+                  ${S.lk[id] ? '🔒 Locked in Sem ' + curPl : '🔓 Lock in Sem ' + curPl}
+                </button>
+                <button class="btn btn-danger-outline btn-sm" data-action="open-cant-reg" data-id="${id}" data-sem="${curPl}">Couldn't register in Sem ${curPl}</button>
+              ` : ''}
+            </div>
+            ${blockedList.length ? `
+              <button class="btn btn-outline btn-sm" data-action="clear-blocked" data-id="${id}">Clear blocked (${blockedList.map(x => 'Sem ' + x).join(', ')})</button>
+            ` : ''}
+          </div>
+        ` : ''}
+
+        <div class="modal-section">
+          <label class="modal-label" for="courseNoteInput">Notes</label>
+          <textarea class="text-area" id="courseNoteInput" data-id="${id}" placeholder="Add personal notes, professor name, or project ideas...">${escapeHtml(S.nt[id] || '')}</textarea>
+        </div>
+      `);
+    }
+
+    /* --- Couldn't Register Alternatives Modal --- */
+    function openCantRegisterModal(id, s) {
+      const c = COURSE_MAP[id];
+      if (!c) return;
+
+      pushUndo();
+      blockSem(id, s);
+      delete S.lk[id];
+      if (S.pl[id] === s) delete S.pl[id];
+      clean(S);
+      saveState();
+      render();
+
+      const impacted = (DEPENDENTS[id] || []).filter(depId => S.pl[depId] !== undefined);
+      const laterSems = [];
+      for (let t = s + 1; t <= S.n; t++) {
+        if (ok(c, t)) {
+          laterSems.push({ t, load: semLoad(t) });
+        }
+      }
+
+      const load = semLoad(s);
+      const replacements = COURSES.filter(x =>
+        x.id !== id && x.cat !== 'T' && !S.st[x.id] &&
+        (S.pl[x.id] === undefined || S.pl[x.id] > s) &&
+        load + x.cr <= S.cap && ok(x, s)
+      ).sort((a, b) => (getDepth(b.id) * 3 + b.k * 2) - (getDepth(a.id) * 3 + a.k * 2)).slice(0, 4);
+
+      openModal(`
+        <div class="modal-header">
+          <div>
+            <div class="card-title-serif">Couldn't Register ${c.id}</div>
+            <div class="card-meta">Blocked in Semester ${s} (${term(s)}) and removed from your schedule.</div>
+          </div>
+          <button class="icon-btn" data-action="close-modal">✕</button>
+        </div>
+
+        ${impacted.length ? `
+          <div class="banner warn">
+            <span class="status-dot orange" style="margin-top:5px;"></span>
+            <div><strong>Impacted dependents:</strong> ${impacted.map(d => `${d} (Sem ${S.pl[d]})`).join(', ')}</div>
+          </div>
+        ` : ''}
+
+        <div class="modal-section">
+          <span class="modal-label">Move ${c.id} to a later semester</span>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;">
+            ${laterSems.length ? laterSems.map(ls => `
+              <button class="btn btn-ghost btn-sm" data-action="move-course" data-id="${id}" data-target="sem:${ls.t}" data-close-modal="1">
+                Sem ${ls.t} <span class="mono" style="color:var(--mute);">(${ls.load}→${ls.load + c.cr} CR)</span>
+              </button>
+            `).join('') : `<span style="color:var(--mute);font-size:13px;">No valid later semesters available.</span>`}
+          </div>
+        </div>
+
+        <div class="modal-section">
+          <span class="modal-label">Suggested replacements for Semester ${s}</span>
+          <div class="course-list">
+            ${replacements.length ? replacements.map(r => `
+              <div class="course-row">
+                <div class="course-main">
+                  <span class="cat-chip ${r.cat}">${r.cat}</span>
+                  <div class="course-info">
+                    <div class="course-name">${escapeHtml(cname(r))}</div>
+                    <div class="course-sub"><span class="mono">${r.id}</span><span class="mono">${r.cr} CR</span></div>
+                  </div>
+                </div>
+                <button class="btn btn-primary btn-sm" data-action="switch-course" data-id="${r.id}" data-sem="${s}">Add</button>
+              </div>
+            `).join('') : `<span style="color:var(--mute);font-size:13px;">No fitting replacements found.</span>`}
+          </div>
+        </div>
+      `);
+    }
+
+    /* --- Replace Which Course Modal --- */
+    function openReplaceModal(newId, s) {
+      const newC = COURSE_MAP[newId];
+      const curLoad = semLoad(s);
+      const currentList = coursesInSem(s);
+
+      openModal(`
+        <div class="modal-header">
+          <div>
+            <div class="card-title-serif">Replace Which Course?</div>
+            <div class="card-meta">Adding ${newC.id} (${newC.cr} CR) exceeds the ${S.cap} CR cap in Semester ${s}.</div>
+          </div>
+          <button class="icon-btn" data-action="close-modal">✕</button>
+        </div>
+
+        <div class="course-list">
+          ${currentList.map(oldC => {
+            const newLoad = curLoad - oldC.cr + newC.cr;
+            const valid = newLoad <= S.cap;
+            return `
+              <div class="course-row">
+                <div class="course-main">
+                  <span class="cat-chip ${oldC.cat}">${oldC.cat}</span>
+                  <div class="course-info">
+                    <div class="course-name">${escapeHtml(cname(oldC))}</div>
+                    <div class="course-sub">
+                      <span class="mono">${oldC.id} · ${oldC.cr} CR</span>
+                      <span class="mono" style="color:${valid ? 'var(--ok)' : 'var(--err)'};">${curLoad} → ${newLoad} CR</span>
+                    </div>
+                  </div>
+                </div>
+                <button class="btn btn-ghost btn-sm" data-action="confirm-replace" data-new="${newId}" data-old="${oldC.id}" data-sem="${s}" ${valid ? '' : 'disabled'}>
+                  Replace
+                </button>
+              </div>
+            `;
+          }).join('')}
+        </div>
+      `);
+    }
+
+    /* --- Finished Semester Modal --- */
+    function openFinishModal() {
+      const curr = COURSES.filter(c => S.st[c.id] === 'c');
+      if (!curr.length) return;
+
+      openModal(`
+        <div class="modal-header">
+          <div>
+            <div class="card-title-serif">Finish Semester ${S.b - 1}</div>
+            <div class="card-meta">Archive ${term(S.b - 1)} to History and mark all ${curr.length} courses Done. Pre-filled with your predicted grades.</div>
+          </div>
+          <button class="icon-btn" data-action="close-modal">✕</button>
+        </div>
+
+        <div>
+          ${curr.map(c => `
+            <div class="grade-row">
+              <div>
+                <div style="font-weight:500;">${escapeHtml(cname(c))}</div>
+                <div class="mono" style="font-size:11.5px;color:var(--mute);">${c.id} · ${c.cr} CR</div>
+              </div>
+              <select class="grade-select" data-grade-id="${c.id}" aria-label="Grade for ${c.id}">
+                ${gradeSelectOptions(S.pg[c.id] || '', true)}
+              </select>
+            </div>
+          `).join('')}
+        </div>
+
+        <div style="display:flex;justify-content:flex-end;gap:8px;margin-top:20px;">
+          <button class="btn btn-outline" data-action="close-modal">Cancel</button>
+          <button class="btn btn-primary" data-action="confirm-finish-sem">Save &amp; Archive</button>
+        </div>
+      `);
+    }
+
+    /* --- Add History Term Modal --- */
+    function openAddTermModal() {
+      const nextNum = S.hs.length ? Math.max(...S.hs.map(h => h.n)) + 1 : 0;
+      openModal(`
+        <div class="modal-header">
+          <div>
+            <div class="card-title-serif">Add History Term</div>
+            <div class="card-meta">Create a past or transfer term entry to record grades.</div>
+          </div>
+          <button class="icon-btn" data-action="close-modal">✕</button>
+        </div>
+        <div class="form-grid">
+          <div class="form-field">
+            <label class="modal-label" for="addTermNum">Term Number</label>
+            <input type="number" class="text-input tabular" id="addTermNum" value="${nextNum}" step="1" />
+          </div>
+          <div class="form-field">
+            <label class="modal-label" for="addTermLabel">Label</label>
+            <input type="text" class="text-input" id="addTermLabel" placeholder="e.g., Spring 2027 or Transfered-0" />
+          </div>
+        </div>
+        <div style="display:flex;justify-content:flex-end;gap:8px;margin-top:20px;">
+          <button class="btn btn-outline" data-action="close-modal">Cancel</button>
+          <button class="btn btn-primary" data-action="confirm-add-term">Add Term</button>
+        </div>
+      `);
+    }
+
+    /* --- Add Course to History Term Modal --- */
+    function openAddHistCourseModal(idx) {
+      const h = S.hs[idx];
+      if (!h) return;
+      openModal(`
+        <div class="modal-header">
+          <div>
+            <div class="card-title-serif">Add Course to ${escapeHtml(h.t)}</div>
+            <div class="card-meta">Pick a course to quick-fill or enter a custom course manually.</div>
+          </div>
+          <button class="icon-btn" data-action="close-modal">✕</button>
+        </div>
+        <div class="form-grid">
+          <div class="form-field full">
+            <label class="modal-label" for="addHistCoursePreset">Quick-fill from Course List (Optional)</label>
+            <select class="grade-select" id="addHistCoursePreset" style="width:100%;height:36px;">
+              <option value="">— Custom course —</option>
+              ${COURSES.map(c => `<option value="${c.id}">${c.id} — ${escapeHtml(cname(c))} (${c.cr} CR)</option>`).join('')}
+            </select>
+          </div>
+          <div class="form-field">
+            <label class="modal-label" for="addHistCode">Course Code</label>
+            <input type="text" class="text-input" id="addHistCode" placeholder="e.g., MDPS001" />
+          </div>
+          <div class="form-field">
+            <label class="modal-label" for="addHistCr">Credits</label>
+            <input type="number" class="text-input tabular" id="addHistCr" value="3" min="0" max="12" step="1" />
+          </div>
+          <div class="form-field full">
+            <label class="modal-label" for="addHistName">Course Name</label>
+            <input type="text" class="text-input" id="addHistName" placeholder="Course title" />
+          </div>
+          <div class="form-field">
+            <label class="modal-label" for="addHistGrade">Grade</label>
+            <select class="grade-select" id="addHistGrade" style="width:100%;height:36px;">
+              ${gradeSelectOptions('', true)}
+            </select>
+          </div>
+          <div class="form-field" style="justify-content:flex-end;">
+            <label style="display:inline-flex;align-items:center;gap:8px;height:36px;font-size:13px;color:var(--body);cursor:pointer;">
+              <input type="checkbox" id="addHistEx" />
+              Exclude from GPA
+            </label>
+          </div>
+        </div>
+        <div style="display:flex;justify-content:flex-end;gap:8px;margin-top:20px;">
+          <button class="btn btn-outline" data-action="close-modal">Cancel</button>
+          <button class="btn btn-primary" data-action="confirm-add-hist-course" data-idx="${idx}">Add Course</button>
+        </div>
+      `);
+    }
+
+    /* --- Clear Semester Modal --- */
+    function openClearSemModal(s) {
+      const list = coursesInSem(s);
+      if (!list.length) return;
+      openModal(`
+        <div class="modal-header">
+          <div>
+            <div class="card-title-serif">Clear Semester ${s}?</div>
+            <div class="card-meta">These ${list.length} courses will be moved back to Not Placed.</div>
+          </div>
+          <button class="icon-btn" data-action="close-modal">✕</button>
+        </div>
+        <div class="course-list">
+          ${list.map(c => `
+            <div class="course-row">
+              <div class="course-main">
+                <span class="cat-chip ${c.cat}">${c.cat}</span>
+                <div class="course-info">
+                  <div class="course-name">${escapeHtml(cname(c))}</div>
+                  <div class="course-sub mono">${c.id} · ${c.cr} CR</div>
+                </div>
+              </div>
+            </div>
+          `).join('')}
+        </div>
+        <div style="display:flex;justify-content:flex-end;gap:8px;margin-top:20px;">
+          <button class="btn btn-outline" data-action="close-modal">Cancel</button>
+          <button class="btn btn-primary" data-action="confirm-clear-sem" data-sem="${s}">Clear Semester</button>
+        </div>
+      `);
+    }
+
+    /* --- Reset Plan Modal --- */
+    function openResetModal() {
+      openModal(`
+        <div class="modal-header">
+          <div>
+            <div class="card-title-serif">Reset Future Plan?</div>
+            <div class="card-meta">Restores Track (9), Cap (19), default future placements, custom names, notes, clears blocked semesters and locks, while keeping your History, current semester progress, Done, In-Progress courses, and predicted grades.</div>
+          </div>
+          <button class="icon-btn" data-action="close-modal">✕</button>
+        </div>
+        <div style="display:flex;justify-content:flex-end;gap:8px;margin-top:20px;">
+          <button class="btn btn-outline" data-action="close-modal">Cancel</button>
+          <button class="btn btn-primary" data-action="confirm-reset-plan">Reset Plan</button>
+        </div>
+      `);
+    }
+
+    /* ========================================================================
+       10. MASTER RENDER & EVENT DELEGATION
+       ======================================================================== */
+    function render() {
+      renderGlobalControls();
+      renderOverview();
+      renderTabs();
+    }
+
+    document.addEventListener('click', (e) => {
+      // Close modal on backdrop click
+      if (e.target.id === 'modalBackdrop') {
+        closeModal();
+        return;
+      }
+
+      // Tab buttons
+      const tabBtn = e.target.closest('[data-tab]');
+      if (tabBtn && tabBtn.closest('#tabsBar')) {
+        UI.tab = tabBtn.dataset.tab;
+        UI.confirmDeleteHistIdx = null;
+        renderOverview();
+        renderTabs();
+        return;
+      }
+
+      const btn = e.target.closest('[data-action]');
+      if (!btn || btn.disabled) return;
+      const action = btn.dataset.action;
+
+      switch (action) {
+        case 'set-n': {
+          pushUndo();
+          S.n = Number(btn.dataset.val);
+          clean(S); saveState(); render();
+          break;
+        }
+        case 'set-cap': {
+          pushUndo();
+          S.cap = Number(btn.dataset.val);
+          clean(S); saveState(); render();
+          break;
+        }
+        case 'auto-plan': {
+          autoPlan();
+          break;
+        }
+        case 'undo': {
+          undo();
+          break;
+        }
+        case 'toggle-theme': {
+          S.th = S.th === 'light' ? 'dark' : 'light';
+          saveState(); applyTheme(); renderGlobalControls();
+          break;
+        }
+        case 'select-sem': {
+          S.sel = Number(btn.dataset.sem);
+          UI.tab = 'plan';
+          saveState(); render();
+          break;
+        }
+        case 'toggle-issues': {
+          UI.issuesOpen = !UI.issuesOpen;
+          renderOverview();
+          break;
+        }
+        case 'jump-issue': {
+          UI.tab = btn.dataset.tab || 'plan';
+          if (btn.dataset.filter) UI.filter = btn.dataset.filter;
+          const sem = Number(btn.dataset.sem);
+          if (Number.isInteger(sem) && sem >= S.b && sem <= S.n) S.sel = sem;
+          saveState(); render();
+          break;
+        }
+        case 'open-course': {
+          openCourseModal(btn.dataset.id);
+          break;
+        }
+        case 'close-modal': {
+          closeModal();
+          break;
+        }
+        case 'toggle-lock': {
+          const id = btn.dataset.id;
+          const p = S.pl[id];
+          if (p === undefined || !Number.isInteger(Number(p))) return;
+          pushUndo();
+          if (S.lk[id]) {
+            delete S.lk[id];
+            toast(`Unlocked ${id}.`);
+          } else {
+            S.lk[id] = true;
+            toast(`Locked ${id} in Semester ${p}.`);
+          }
+          clean(S); saveState(); render();
+          if (btn.dataset.inModal === '1') openCourseModal(id);
+          break;
+        }
+        case 'unlock-all': {
+          const count = Object.keys(S.lk).length;
+          if (!count) return;
+          pushUndo();
+          S.lk = {};
+          clean(S); saveState(); render();
+          toast(`Unlocked all ${count} course${count === 1 ? '' : 's'}.`);
+          break;
+        }
+        case 'shift-course': {
+          const id = btn.dataset.id;
+          const dir = Number(btn.dataset.dir);
+          const target = (S.pl[id] || S.sel) + dir;
+          if (target < S.b || target > S.n) return;
+          pushUndo();
+          unblockSem(id, target);
+          S.pl[id] = target;
+          S.lk[id] = true;
+          clean(S); saveState(); render();
+          toast(`Moved & locked ${id} in Semester ${target}.`);
+          break;
+        }
+        case 'open-cant-reg': {
+          openCantRegisterModal(btn.dataset.id, Number(btn.dataset.sem));
+          break;
+        }
+        case 'remove-from-sem': {
+          const id = btn.dataset.id;
+          const s = Number(btn.dataset.sem);
+          pushUndo();
+          blockSem(id, s);
+          delete S.lk[id];
+          if (S.pl[id] === s) delete S.pl[id];
+          clean(S); saveState(); render();
+          toast(`Removed ${id} from Semester ${s} (blocked for Auto-plan).`);
+          break;
+        }
+        case 'set-sug-filter': {
+          UI.sugFilter = btn.dataset.val;
+          UI.showAllSuggestions = false;
+          renderTabs();
+          break;
+        }
+        case 'go-summer': {
+          UI.tab = 'all';
+          UI.filter = 'summer';
+          renderOverview();
+          renderTabs();
+          break;
+        }
+        case 'clear-blocked': {
+          const id = btn.dataset.id;
+          pushUndo();
+          delete S.bl[id];
+          clean(S); saveState(); render();
+          openCourseModal(id);
+          toast(`Cleared blocked semesters for ${id}.`);
+          break;
+        }
+        case 'move-course': {
+          const id = btn.dataset.id;
+          const target = btn.dataset.target;
+          pushUndo();
+          delete S.st[id];
+          delete S.pl[id];
+          if (target === 'done') { S.st[id] = 'd'; delete S.lk[id]; }
+          else if (target === 'curr') { S.st[id] = 'c'; delete S.lk[id]; }
+          else if (target.startsWith('sem:')) {
+            const sem = Number(target.split(':')[1]);
+            unblockSem(id, sem);
+            S.pl[id] = sem;
+            S.lk[id] = true;
+          } else {
+            delete S.lk[id];
+          }
+          clean(S); saveState(); render();
+          if (btn.dataset.closeModal === '1') closeModal();
+          else openCourseModal(id);
+          toast(`Updated placement for ${id}.`);
+          break;
+        }
+        case 'switch-course': {
+          const id = btn.dataset.id;
+          const s = Number(btn.dataset.sem);
+          const c = COURSE_MAP[id];
+          if (semLoad(s) + c.cr <= S.cap) {
+            pushUndo();
+            unblockSem(id, s);
+            S.pl[id] = s;
+            S.lk[id] = true;
+            clean(S); saveState(); render();
+            closeModal();
+            toast(`Added & locked ${id} in Semester ${s}.`);
+          } else {
+            openReplaceModal(id, s);
+          }
+          break;
+        }
+        case 'confirm-replace': {
+          const newId = btn.dataset.new;
+          const oldId = btn.dataset.old;
+          const s = Number(btn.dataset.sem);
+          const vacatedSlot = S.pl[newId];
+          pushUndo();
+          unblockSem(newId, s);
+          S.pl[newId] = s;
+          S.lk[newId] = true;
+          delete S.pl[oldId];
+          delete S.lk[oldId];
+          const oldC = COURSE_MAP[oldId];
+          if (vacatedSlot !== undefined && vacatedSlot % 1 === 0 && ok(oldC, vacatedSlot) && semLoad(vacatedSlot) + oldC.cr <= S.cap) {
+            S.pl[oldId] = vacatedSlot;
+          }
+          clean(S); saveState(); render();
+          closeModal();
+          toast(`Swapped ${oldId} with ${newId} in Semester ${s}.`);
+          break;
+        }
+        case 'toggle-sugs': {
+          UI.showAllSuggestions = !UI.showAllSuggestions;
+          renderTabs();
+          break;
+        }
+        case 'toggle-not-placed': {
+          UI.notPlacedOpen = !UI.notPlacedOpen;
+          renderTabs();
+          break;
+        }
+        case 'copy-sem': {
+          const s = Number(btn.dataset.sem);
+          const list = coursesInSem(s);
+          const lines = [`Semester ${s} (${term(s)}) — ${semLoad(s)} CR`];
+          list.forEach(c => lines.push(`- ${c.id}: ${cname(c)} (${c.cr} CR)`));
+          copyText(lines.join('\n'), `Copied Semester ${s} to clipboard.`);
+          UI.copiedSem = s;
+          renderTabs();
+          setTimeout(() => {
+            if (UI.copiedSem === s) {
+              UI.copiedSem = null;
+              renderTabs();
+            }
+          }, 1800);
+          break;
+        }
+        case 'open-clear-sem': {
+          openClearSemModal(Number(btn.dataset.sem));
+          break;
+        }
+        case 'confirm-clear-sem': {
+          const s = Number(btn.dataset.sem);
+          pushUndo();
+          Object.keys(S.pl).forEach(id => {
+            if (S.pl[id] === s) {
+              delete S.pl[id];
+              delete S.lk[id];
+            }
+          });
+          clean(S); saveState(); render();
+          closeModal();
+          toast(`Cleared Semester ${s}.`);
+          break;
+        }
+        case 'open-finish-modal': {
+          openFinishModal();
+          break;
+        }
+        case 'confirm-finish-sem': {
+          const curr = COURSES.filter(c => S.st[c.id] === 'c');
+          if (!curr.length) return;
+          pushUndo();
+          const cs = curr.map(c => {
+            const inp = document.querySelector(`[data-grade-id="${c.id}"]`);
+            const rawG = inp ? inp.value : (S.pg[c.id] || '');
+            return {
+              id: c.id,
+              n: cname(c),
+              cr: c.cr,
+              g: normGrade(rawG),
+              nt: S.nt[c.id] || '',
+              ex: false
+            };
+          });
+          const existing = S.hs.find(h => h.n === S.b - 1);
+          if (existing) {
+            existing.cs = (existing.cs || []).concat(cs);
+          } else {
+            S.hs.unshift({ n: S.b - 1, t: term(S.b - 1), cs });
+          }
+          curr.forEach(c => {
+            S.st[c.id] = 'd';
+            delete S.pg[c.id];
+          });
+          clean(S); saveState(); render();
+          closeModal();
+          toast(`Archived Semester ${S.b - 1} to History.`);
+          break;
+        }
+        case 'open-history-tab': {
+          UI.tab = 'history';
+          UI.confirmDeleteHistIdx = null;
+          renderOverview();
+          renderTabs();
+          break;
+        }
+        case 'start-next-sem': {
+          if (S.b > S.n) return;
+          const nextCourses = coursesInSem(S.b);
+          pushUndo();
+          nextCourses.forEach(c => {
+            delete S.pl[c.id];
+            S.st[c.id] = 'c';
+          });
+          S.b += 1;
+          clean(S); saveState(); render();
+          toast(`Started Semester ${S.b - 1}.`);
+          break;
+        }
+        case 'set-filter': {
+          UI.filter = btn.dataset.val;
+          renderTabs();
+          break;
+        }
+        case 'add-summer': {
+          const id = btn.dataset.id;
+          const slot = Number(btn.dataset.slot);
+          pushUndo();
+          S.pl[id] = slot;
+          clean(S); saveState(); render();
+          toast(`Added ${id} to ${term(slot)}.`);
+          break;
+        }
+        case 'remove-summer': {
+          const id = btn.dataset.id;
+          pushUndo();
+          delete S.pl[id];
+          clean(S); saveState(); render();
+          toast(`Removed ${id} from summer.`);
+          break;
+        }
+        case 'clear-predictions': {
+          pushUndo();
+          S.pg = {};
+          clean(S); saveState(); renderTabs();
+          toast('Cleared predicted grades.');
+          break;
+        }
+        case 'open-add-term': {
+          openAddTermModal();
+          break;
+        }
+        case 'confirm-add-term': {
+          const n = Number(document.getElementById('addTermNum').value);
+          const t = document.getElementById('addTermLabel').value.trim();
+          if (!Number.isFinite(n)) { toast('Enter a valid term number.'); return; }
+          pushUndo();
+          S.hs.push({ n, t: t || `Term ${n}`, cs: [] });
+          clean(S); saveState(); renderTabs();
+          closeModal();
+          toast(`Added term ${t || 'Term ' + n}.`);
+          break;
+        }
+        case 'open-add-hist-course': {
+          openAddHistCourseModal(Number(btn.dataset.idx));
+          break;
+        }
+        case 'confirm-add-hist-course': {
+          const idx = Number(btn.dataset.idx);
+          const h = S.hs[idx];
+          if (!h) return;
+          const id = document.getElementById('addHistCode').value.trim().toUpperCase();
+          const name = document.getElementById('addHistName').value.trim();
+          const cr = Math.max(0, Number(document.getElementById('addHistCr').value) || 0);
+          const g = normGrade(document.getElementById('addHistGrade').value);
+          const ex = Boolean(document.getElementById('addHistEx').checked);
+          if (!id && !name) { toast('Enter a course code or name.'); return; }
+          pushUndo();
+          h.cs = h.cs || [];
+          h.cs.push({ id: id || 'CUSTOM', n: name || id, cr, g, nt: '', ex });
+          clean(S); saveState(); renderTabs();
+          closeModal();
+          toast(`Added ${id || name} to ${h.t}.`);
+          break;
+        }
+        case 'toggle-term-exclude': {
+          const idx = Number(btn.dataset.idx);
+          const h = S.hs[idx];
+          if (!h || !h.cs || !h.cs.length) return;
+          pushUndo();
+          const allEx = h.cs.every(c => c.ex);
+          h.cs.forEach(c => { c.ex = !allEx; });
+          clean(S); saveState(); renderTabs();
+          toast(allEx ? `Included ${h.t} in GPA.` : `Excluded ${h.t} from GPA.`);
+          break;
+        }
+        case 'toggle-hist-exclude': {
+          const idx = Number(btn.dataset.idx);
+          const cIdx = Number(btn.dataset.cidx);
+          const c = S.hs[idx] && S.hs[idx].cs && S.hs[idx].cs[cIdx];
+          if (!c) return;
+          pushUndo();
+          c.ex = !c.ex;
+          clean(S); saveState(); renderTabs();
+          break;
+        }
+        case 'remove-hist-course': {
+          const idx = Number(btn.dataset.idx);
+          const cIdx = Number(btn.dataset.cidx);
+          const h = S.hs[idx];
+          if (!h || !h.cs || !h.cs[cIdx]) return;
+          pushUndo();
+          const removed = h.cs.splice(cIdx, 1)[0];
+          clean(S); saveState(); renderTabs();
+          toast(`Removed ${removed.id || removed.n} from ${h.t}.`);
+          break;
+        }
+        case 'delete-history': {
+          const idx = Number(btn.dataset.idx);
+          if (UI.confirmDeleteHistIdx === idx) {
+            pushUndo();
+            S.hs.splice(idx, 1);
+            UI.confirmDeleteHistIdx = null;
+            saveState(); render();
+            toast('Deleted history entry.');
+          } else {
+            UI.confirmDeleteHistIdx = idx;
+            renderTabs();
+          }
+          break;
+        }
+        case 'copy-plain-plan': {
+          const lines = [`Cairo University Mechatronics Plan (${S.n}-Sem Track, ${S.cap} CR Cap)`];
+          for (let s = S.b; s <= S.n; s++) {
+            const list = coursesInSem(s);
+            lines.push(`\nSemester ${s} (${term(s)}) — ${semLoad(s)} CR`);
+            list.forEach(c => lines.push(`  • ${c.id} ${cname(c)} (${c.cr} CR)`));
+          }
+          copyText(lines.join('\n'), 'Copied plain-text plan.');
+          break;
+        }
+        case 'copy-json': {
+          copyText(JSON.stringify(buildBackupPayload(), null, 2), 'Copied JSON backup.');
+          break;
+        }
+        case 'restore-json': {
+          const raw = document.getElementById('restoreJsonInput').value.trim();
+          if (!raw) { toast('Paste JSON first.'); return; }
+          try {
+            const parsed = JSON.parse(raw);
+            if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed) || !parsed.pl) {
+              toast('That backup could not be read');
+              return;
+            }
+            pushUndo();
+            S = clean(parsed);
+            saveState(); applyTheme(); render();
+            toast('Restored plan from JSON.');
+          } catch (err) {
+            toast('That backup could not be read');
+          }
+          break;
+        }
+        case 'open-reset-modal': {
+          openResetModal();
+          break;
+        }
+        case 'confirm-reset-plan': {
+          pushUndo();
+          S.n = 9;
+          S.cap = 19;
+          S.pl = {};
+          S.nm = {};
+          S.nt = {};
+          S.bl = {};
+          S.lk = {};
+          Object.entries(DEFAULT_PLAN).forEach(([sem, ids]) => {
+            ids.forEach(id => {
+              if (!S.st[id]) S.pl[id] = Number(sem);
+            });
+          });
+          clean(S); saveState(); render();
+          closeModal();
+          toast('Reset future plan to defaults.');
+          break;
+        }
+      }
+    });
+
+    // Live inputs (Search, Rename, Notes)
+    document.addEventListener('input', (e) => {
+      if (e.target.id === 'courseSearchInput') {
+        const start = e.target.selectionStart;
+        const end = e.target.selectionEnd;
+        UI.search = e.target.value;
+        renderTabs();
+        const inp = document.getElementById('courseSearchInput');
+        if (inp) {
+          inp.focus();
+          if (typeof start === 'number' && typeof end === 'number') {
+            inp.setSelectionRange(start, end);
+          }
+        }
+      } else if (e.target.id === 'renameCourseInput') {
+        const id = e.target.dataset.id;
+        const val = e.target.value.trim();
+        if (val) S.nm[id] = val;
+        else delete S.nm[id];
+        const titleEl = document.getElementById('modalCourseTitle');
+        if (titleEl && COURSE_MAP[id]) titleEl.textContent = cname(id);
+        saveState();
+        renderTabs();
+      } else if (e.target.id === 'courseNoteInput') {
+        const id = e.target.dataset.id;
+        const val = e.target.value;
+        if (val.trim()) S.nt[id] = val;
+        else delete S.nt[id];
+        saveState();
+      }
+    });
+
+    // Live select changes (History grades, Predicted grades, Quick-fill preset)
+    document.addEventListener('change', (e) => {
+      if (e.target.dataset && e.target.dataset.predGrade) {
+        const id = e.target.dataset.predGrade;
+        const g = normGrade(e.target.value);
+        pushUndo();
+        if (g) S.pg[id] = g;
+        else delete S.pg[id];
+        clean(S); saveState(); renderTabs();
+      } else if (e.target.dataset && e.target.dataset.histGrade) {
+        const idx = Number(e.target.dataset.idx);
+        const cIdx = Number(e.target.dataset.cidx);
+        const c = S.hs[idx] && S.hs[idx].cs && S.hs[idx].cs[cIdx];
+        if (!c) return;
+        pushUndo();
+        c.g = normGrade(e.target.value);
+        clean(S); saveState(); renderTabs();
+      } else if (e.target.id === 'addHistCoursePreset') {
+        const id = e.target.value;
+        const c = COURSE_MAP[id];
+        if (!c) return;
+        document.getElementById('addHistCode').value = c.id;
+        document.getElementById('addHistName').value = cname(c);
+        document.getElementById('addHistCr').value = c.cr;
+      }
+    });
+
+    // Keyboard shortcuts: Esc closes modals, Enter/Space selects .rail-col, Ctrl/Cmd+Z triggers Undo
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape') {
+        closeModal();
+        return;
+      }
+      if ((e.key === 'Enter' || e.key === ' ') && e.target.closest && e.target.closest('.rail-col')) {
+        const col = e.target.closest('.rail-col');
+        if (e.key === ' ') e.preventDefault();
+        const sem = Number(col.dataset.sem);
+        if (Number.isInteger(sem) && sem >= S.b && sem <= S.n) {
+          S.sel = sem;
+          UI.tab = 'plan';
+          saveState();
+          render();
+        }
+        return;
+      }
+      if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'z' && !e.shiftKey) {
+        const tag = (document.activeElement && document.activeElement.tagName || '').toLowerCase();
+        if (tag === 'input' || tag === 'textarea' || tag === 'select') return;
+        if (UNDO_STACK.length) {
+          e.preventDefault();
+          undo();
+        }
+      }
+    });
+
+    /* ========================================================================
+       11. BOOTSTRAP
+       ======================================================================== */
+    loadState();
+    applyTheme();
+    render();
+  </script>
+</body>
+</html>
