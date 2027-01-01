@@ -1622,6 +1622,107 @@
       grid-column: 1 / -1;
     }
 
+    /* Prerequisite Chain Visualizer (read-only modal) */
+    .chain-intro {
+      font-size: 12px;
+      color: var(--mute);
+      margin-bottom: 4px;
+    }
+
+    .chain-tree {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .chain-children {
+      margin-left: 12px;
+      padding-left: 14px;
+      border-left: 1px dashed var(--hairline-strong);
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .chain-node {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      text-align: left;
+      padding: 6px 9px;
+      border-radius: var(--r-md);
+      background: var(--surface-elevated);
+      border: 1px solid transparent;
+      color: var(--body);
+      font-size: 12.5px;
+      transition: background 0.14s, border-color 0.14s, color 0.14s;
+    }
+
+    .chain-node:hover {
+      background: var(--surface-hover);
+      border-color: var(--hairline-strong);
+      color: var(--ink);
+    }
+
+    .chain-node.is-self {
+      background: var(--accent-soft);
+      border-color: var(--accent-border);
+      color: var(--ink);
+      font-weight: 600;
+    }
+
+    .chain-node .cat-chip {
+      width: 18px;
+      height: 18px;
+      margin-top: 0;
+      font-size: 9.5px;
+    }
+
+    .chain-code {
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--mute);
+      font-variant-numeric: tabular-nums;
+      flex-shrink: 0;
+    }
+
+    .chain-name {
+      flex: 1;
+      min-width: 0;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .chain-cr {
+      font-size: 11px;
+      color: var(--ash);
+      font-variant-numeric: tabular-nums;
+      flex-shrink: 0;
+    }
+
+    .chain-status {
+      font-size: 10.5px;
+      color: var(--mute);
+      background: var(--surface-card);
+      border-radius: var(--r-full);
+      padding: 1px 7px;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+
+    .chain-status.ok { color: var(--ok); background: var(--ok-soft); }
+    .chain-status.active { color: var(--accent); background: var(--accent-soft); }
+    .chain-status.muted { color: var(--ash); }
+
+    .chain-empty {
+      margin-left: 22px;
+      padding: 4px 0;
+      font-size: 12px;
+      color: var(--mute);
+    }
+
     /* Responsive Breakpoints */
     @media (max-width: 980px) {
       .plan-grid {
@@ -3097,6 +3198,7 @@
                       </div>
                     </div>
                     <div class="course-actions">
+                      <button class="icon-btn" title="View prerequisite chain (what it needs &amp; what it unlocks)" aria-label="View prerequisite chain for ${c.id}" data-action="open-chain" data-id="${c.id}">🌳</button>
                       <button class="icon-btn lock-btn ${locked ? 'active' : ''}" title="${locked ? `Locked in Sem ${s} — Auto-plan will keep it here. Click to unlock.` : `Lock in Sem ${s} so Auto-plan keeps it here`}" aria-label="${locked ? `Unlock ${c.id}` : `Lock ${c.id} in Sem ${s}`}" aria-pressed="${locked}" data-action="toggle-lock" data-id="${c.id}">${locked ? '🔒' : '🔓'}</button>
                       <button class="icon-btn" title="${s <= S.b ? 'Earliest editable semester' : `Move to Sem ${s - 1}`}" aria-label="Move ${c.id} to Sem ${s - 1}" data-action="shift-course" data-id="${c.id}" data-dir="-1" ${s <= S.b ? 'disabled' : ''}>‹</button>
                       <button class="icon-btn" title="${s >= S.n ? 'Final semester' : `Move to Sem ${s + 1}`}" aria-label="Move ${c.id} to Sem ${s + 1}" data-action="shift-course" data-id="${c.id}" data-dir="1" ${s >= S.n ? 'disabled' : ''}>›</button>
@@ -3702,7 +3804,10 @@
             </div>
             <div class="card-title-serif" id="modalCourseTitle">${escapeHtml(cname(c))}</div>
           </div>
-          <button class="icon-btn" data-action="close-modal">✕</button>
+          <div style="display:flex;align-items:center;gap:4px;flex-shrink:0;">
+            <button class="icon-btn" title="View prerequisite chain (what it needs &amp; what it unlocks)" aria-label="View prerequisite chain for ${c.id}" data-action="open-chain" data-id="${id}">🌳</button>
+            <button class="icon-btn" data-action="close-modal">✕</button>
+          </div>
         </div>
 
         <p style="color:var(--body);font-size:13.5px;">${escapeHtml(c.desc)}</p>
@@ -3751,6 +3856,120 @@
         <div class="modal-section">
           <label class="modal-label" for="courseNoteInput">Notes</label>
           <textarea class="text-area" id="courseNoteInput" data-id="${id}" placeholder="Add personal notes, professor name, or project ideas...">${escapeHtml(S.nt[id] || '')}</textarea>
+        </div>
+      `);
+    }
+
+    /* --- Prerequisite Chain Visualizer (read-only) --- */
+    function openChainModal(id) {
+      const root = COURSE_MAP[id];
+      if (!root) return;
+
+      const statusInfo = (cid) => {
+        if (S.st[cid] === 'd') return { label: 'Done', cls: 'ok' };
+        if (S.st[cid] === 'c') return { label: 'In Progress', cls: 'active' };
+        const placed = S.pl[cid];
+        if (placed !== undefined) return { label: placed % 1 ? shortTerm(placed) : 'Sem ' + placed, cls: 'active' };
+        if (COURSE_MAP[cid].cat === 'T') return { label: 'Summer', cls: 'active' };
+        return { label: 'Not placed', cls: 'muted' };
+      };
+
+      const nodeHtml = (cid, isRoot) => {
+        const cc = COURSE_MAP[cid];
+        if (!cc) return '';
+        const st = statusInfo(cid);
+        return `
+          <button class="chain-node ${isRoot ? 'is-self' : ''}" data-action="open-chain" data-id="${cid}" title="Click to center the chain on ${escapeHtml(cid)}">
+            <span class="cat-chip ${cc.cat}">${cc.cat}</span>
+            <span class="chain-code">${escapeHtml(cid)}</span>
+            <span class="chain-name">${escapeHtml(cname(cc))}</span>
+            <span class="chain-cr">${cc.cr} CR</span>
+            <span class="chain-status ${st.cls}">${escapeHtml(st.label)}</span>
+          </button>
+        `;
+      };
+
+      const getNext = (direction) => (cid) => {
+        if (direction === 'up') return (COURSE_MAP[cid] && COURSE_MAP[cid].pre) || [];
+        return DEPENDENTS[cid] || [];
+      };
+
+      const collect = (direction) => {
+        const seen = new Set();
+        const stack = direction === 'up' ? [...root.pre] : [...(DEPENDENTS[id] || [])];
+        while (stack.length) {
+          const nid = stack.pop();
+          if (!COURSE_MAP[nid] || seen.has(nid) || nid === id) continue;
+          seen.add(nid);
+          const list = direction === 'up' ? (COURSE_MAP[nid].pre || []) : (DEPENDENTS[nid] || []);
+          list.forEach(x => { if (!seen.has(x)) stack.push(x); });
+        }
+        return seen;
+      };
+
+      const renderBranch = (cid, next, ancestry) => {
+        const children = (next(cid) || []).filter(x => COURSE_MAP[x] && !ancestry.has(x));
+        if (!children.length) return `<div class="chain-tree">${nodeHtml(cid, false)}</div>`;
+        const nextAncestry = new Set(ancestry);
+        nextAncestry.add(cid);
+        return `
+          <div class="chain-tree">
+            ${nodeHtml(cid, false)}
+            <div class="chain-children">
+              ${children.map(x => renderBranch(x, next, nextAncestry)).join('')}
+            </div>
+          </div>
+        `;
+      };
+
+      const renderSide = (direction) => {
+        const next = getNext(direction);
+        const roots = (direction === 'up' ? root.pre : (DEPENDENTS[id] || [])).filter(x => COURSE_MAP[x]);
+        if (!roots.length) {
+          return `
+            <div class="chain-tree">${nodeHtml(id, true)}</div>
+            <div class="chain-empty">${direction === 'up' ? 'No prerequisites — this course can be taken any semester.' : 'No courses depend on this one.'}</div>
+          `;
+        }
+        return `
+          <div class="chain-tree">
+            ${nodeHtml(id, true)}
+            <div class="chain-children">
+              ${roots.map(x => renderBranch(x, next, new Set([id]))).join('')}
+            </div>
+          </div>
+        `;
+      };
+
+      const ancCount = collect('up').size;
+      const descCount = collect('down').size;
+
+      openModal(`
+        <div class="modal-header">
+          <div>
+            <div style="display:flex;align-items:center;gap:8px;margin-bottom:6px;">
+              <span class="cat-chip ${root.cat}">${root.cat}</span>
+              <span class="mono" style="color:var(--mute);font-size:12px;">${root.id} · ${root.cr} CR · ${CAT_NAMES[root.cat]}</span>
+            </div>
+            <div class="card-title-serif">Prerequisite Chain</div>
+            <div class="card-meta">${escapeHtml(cname(root))}</div>
+          </div>
+          <div style="display:flex;align-items:center;gap:4px;flex-shrink:0;">
+            <button class="btn btn-quiet btn-sm" data-action="open-course" data-id="${root.id}">Details</button>
+            <button class="icon-btn" data-action="close-modal" aria-label="Close">✕</button>
+          </div>
+        </div>
+
+        <p class="chain-intro">Read-only view. Click any course to re-center the chain.</p>
+
+        <div class="modal-section" style="margin-top:0;">
+          <span class="modal-label">Ancestors · Prerequisites (${ancCount})</span>
+          ${renderSide('up')}
+        </div>
+
+        <div class="modal-section">
+          <span class="modal-label">Descendants · Unlocks (${descCount})</span>
+          ${renderSide('down')}
         </div>
       `);
     }
@@ -4112,6 +4331,10 @@
         }
         case 'open-course': {
           openCourseModal(btn.dataset.id);
+          break;
+        }
+        case 'open-chain': {
+          openChainModal(btn.dataset.id);
           break;
         }
         case 'close-modal': {
